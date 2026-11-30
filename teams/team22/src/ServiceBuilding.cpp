@@ -114,6 +114,66 @@ void retailGroundFloor(Context& ctx) {
             lampBar(x, 3.40f, z, 2.45f);
 }
 
+void stairAndLanding(Context& ctx) {
+    constexpr float stairX = 9.35f;
+    constexpr float run = .39f;
+    constexpr float rise = .18f;
+    constexpr float startZ = -30.90f;
+    constexpr int steps = 20;
+    solid(ctx, -1.35f, upper - .09f, -35, 18.70f, .18f, 10.54f, floorTile);
+    solid(ctx, 9.35f, upper - .09f, -39.485f, 2.70f, .18f, 1.57f, floorTile);
+    solid(ctx, 8.03f, upper + .47f, -34.17f, .13f, .94f, 9.06f, frame);
+
+    for (int step = 0; step < steps; ++step) {
+        const float top = ground + rise * (step + 1);
+        const float z = startZ - run * (step + .5f);
+        solid(ctx, stairX, (ground + top) / 2, z, 2.28f, top - ground, run, darkOak);
+        block(stairX, top - .025f, z, 2.30f, .05f, run - .009f, oak);
+        block(stairX, top - .026f, z + run / 2 - .025f, 2.27f, .032f, .047f, porcelain);
+        if (step % 4 == 0)
+            block(8.15f, top + .40f, z, .065f, .86f, .065f, frame);
+        ctx.addCollider({8.08f, top, z - run / 2}, {8.22f, top + .88f, z + run / 2});
+    }
+    glPushMatrix();
+    glTranslatef(8.15f, 2.86f, -34.8f);
+    glRotatef(24.8f, 1, 0, 0);
+    block(0, 0, 0, .10f, .10f, 8.60f, jade);
+    glPopMatrix();
+}
+
+void cafeTable(Context& ctx, float x, float z) {
+    solid(ctx, x, upper + .36f, z, .15f, .72f, .15f, frame);
+    solid(ctx, x, upper + .74f, z, 1.48f, .10f, .85f, oak);
+    for (float side : {-1.f, 1.f}) {
+        const float seatZ = z + side * .84f;
+        solid(ctx, x, upper + .31f, seatZ, 1.30f, .61f, .50f, jade);
+        block(x, upper + .68f, seatZ + side * .22f, 1.30f, .48f, .11f, jade);
+        block(x, upper + .57f, seatZ, 1.21f, .10f, .44f, {.31f, .63f, .53f});
+    }
+    block(x, upper + .85f, z, .24f, .13f, .20f, porcelain);
+    block(x, upper + .92f, z, .18f, .06f, .18f, jade);
+}
+
+void upstairsCafe(Context& ctx) {
+    drawing::paving(0, upper + .007f, -33.2f, 14.5f, 5.85f, {.67f, .52f, .38f});
+    for (float x : {-6.30f, -2.35f, 1.60f, 5.55f})
+        cafeTable(ctx, x, -32.85f);
+    solid(ctx, -4.35f, upper + .50f, -39.40f, 9.9f, 1, 1.19f, oak);
+    block(-4.35f, upper + 1.01f, -39.40f, 10.1f, .12f, 1.32f, frame);
+    block(-3.15f, upper + 1.29f, -39.47f, 1.04f, .49f, .58f, frame);
+    block(-3.15f, upper + 1.36f, -39.13f, .72f, .18f, .15f, porcelain);
+    for (float x : {-8.6f, -8.24f, -7.88f, -7.52f})
+        block(x, upper + 1.18f, -39.44f, .21f, .23f, .22f, porcelain);
+    block(-4.35f, upper + 2.20f, -40.1f, 9.6f, .67f, .19f, jade);
+
+    for (float x : {-7.25f, -3.25f, .75f, 4.75f}) {
+        lampBar(x, 6.87f, -32.85f, 1.82f);
+        for (float side : {-1.f, 1.f})
+            block(x + side * .64f, 7.46f, -32.85f, .045f, 1.10f, .045f, frame);
+    }
+    lampBar(-4.35f, 7.12f, -38.88f, 8.65f);
+}
+
 }
 
 void buildServiceBuilding(Context& ctx) {
@@ -142,6 +202,8 @@ void buildServiceBuilding(Context& ctx) {
         block(i * 2.45f, 5.95f, paneZ, .11f, 2.30f, .16f, frame);
     windowFrame(0, 4.83f, 7.10f, 19.6f);
     retailGroundFloor(ctx);
+    stairAndLanding(ctx);
+    upstairsCafe(ctx);
 }
 
 void drawServiceGlazing() {
