@@ -221,7 +221,7 @@ void serviceBuilding() {
 // The arm is centered at x=0 in its own frame, with the hinge at x=-2.4.
 void barrier(float x, float yaw, float angle) {
     glPushMatrix();
-    glTranslatef(x, 0, 26);
+    glTranslatef(x, 0, -35);
     glRotatef(yaw, 0, 1, 0);
     block(0, .6f, 0, .34f, 1.2f, .42f, ink);
     glTranslatef(2.4f, 1.05f, 0);
@@ -262,6 +262,19 @@ void sign() {
     glPopMatrix();
 }
 
+void planter(float x, float z, float width, float depth) {
+    block(x, .12f, z, width, .24f, depth, concrete);
+    block(x, .24f, z, width - .22f, .10f, depth - .22f, grass);
+    for (float offset : {-.29f, 0.f, .29f}) {
+        glPushMatrix();
+        glTranslatef(x, .48f, z + offset * depth);
+        glScalef(.48f, .40f, .48f);
+        color(offset == 0 ? Color{.37f, .56f, .20f} : Color{.23f, .43f, .19f});
+        shapes::sphere(1, 8, 5);
+        glPopMatrix();
+    }
+}
+
 void terrain(const PlotInfo& plot) {
     const float halfWidth = plot.width / 2;
     const float halfDepth = plot.depth / 2;
@@ -280,7 +293,15 @@ void terrain(const PlotInfo& plot) {
     paving(-15, .022f, 0, 27.5f, 17, {.47f, .50f, .51f});
     paving(0, .022f, -27.85f, 22.8f, 3.5f, concrete);
     paving(0, .022f, -26.4f, 46, 1.5f, concrete);
-    paving(0, .023f, -.75f, 2, 51.5f, concrete);
+    paving(0, .023f, -.75f, 3.2f, 51.5f, concrete);
+    for (int i = -10; i <= 10; ++i)
+        paving(0, .024f, i * 2.4f, 3.2f, .032f, {.50f, .55f, .55f});
+
+    for (float side : {-1.f, 1.f}) {
+        planter(side * 7.6f, halfDepth - 2.7f, 2.6f, 2.6f);
+        for (float z : {-20.f, -11.f, 7.f, 18.f})
+            planter(side * 2.45f, z, 1.44f, 4.f);
+    }
 
     // A dashed centerline marks the gate lanes. Further in, the forecourt is open
     // across its width so an arriving vehicle can turn towards either bay.
