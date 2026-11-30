@@ -116,15 +116,19 @@ void wallLetter(float x, float y, float z, const char* const (&rows)[5]) {
 }
 
 void serviceSign(float x, float y, float z, const char* word) {
-    constexpr const char* alphabet = "ACEFKMRT";
+    constexpr const char* alphabet = "ACDEFIKMNRST";
     constexpr const char* letters[][5] = {
         {".###.", "#...#", "#####", "#...#", "#...#"},
         {".####", "#....", "#....", "#....", ".####"},
+        {"####.", "#...#", "#...#", "#...#", "####."},
         {"#####", "#....", "####.", "#....", "#####"},
         {"#####", "#....", "####.", "#....", "#...."},
+        {"#####", "..#..", "..#..", "..#..", "#####"},
         {"#...#", "#..#.", "###..", "#..#.", "#...#"},
         {"#...#", "##.##", "#.#.#", "#...#", "#...#"},
+        {"#...#", "##..#", "#.#.#", "#..##", "#...#"},
         {"####.", "#...#", "####.", "#..#.", "#...#"},
+        {".####", "#....", ".###.", "....#", "####."},
         {"#####", "..#..", "..#..", "..#..", "..#.."}
     };
     drawing::color(porcelain);
@@ -142,6 +146,15 @@ constexpr float coolerZ = -36.98f;
 constexpr float coolerFace = -9.21f;
 
 void drinkCooler(Context& ctx) {
+    block(-10.698f, 1.64f, coolerZ, .08f, 3.04f, 6.32f, darkOak);
+    for (int i = -10; i <= 10; ++i)
+        block(-10.643f, 1.64f, coolerZ + i * .285f, .061f, 3.03f, .11f, oak);
+    glPushMatrix();
+    glTranslatef(coolerFace + .054f, 2.14f, coolerZ);
+    glRotatef(90, 0, 1, 0);
+    glScalef(.67f, .67f, 1.f);
+    serviceSign(-1.407f, -.177f, 0, "DRINKS");
+    glPopMatrix();
     ctx.addCollider({-10.57f, ground, coolerZ - 2.46f}, {-9.17f, 2.30f, coolerZ + 2.46f});
     block(-10.52f, 1.22f, coolerZ, .10f, 2.2f, 4.92f, frame);
     block(-9.85f, .25f, coolerZ, 1.35f, .28f, 4.92f, frame);
@@ -311,6 +324,11 @@ void upstairsCafe(Context& ctx) {
         drawing::paving(x + .35f, upper + .009f, i % 2 == 0 ? -33.8f : -36.1f,
                         .68f, .014f, {.51f, .36f, .23f});
     }
+    block(-10.67f, upper + 1.28f, -36.79f, .095f, 2.51f, 5.84f, darkOak);
+    for (int i = -8; i <= 8; ++i)
+        block(-10.58f, upper + 1.28f, -36.79f + i * .32f, .10f, 2.50f, .12f, oak);
+    drawing::luminousPanel(-10.53f, upper + 2.49f, -36.79f,
+                           .035f, .053f, 5.31f, {1, .77f, .43f});
     windowBar(ctx);
     for (float x : {-6.30f, -2.35f, 1.60f, 5.55f})
         cafeTable(ctx, x, -33.30f);
