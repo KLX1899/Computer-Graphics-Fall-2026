@@ -1,0 +1,17 @@
+{
+    "id":  "team22",
+    "title":  "جایگاه سوخت و شارژ",
+    "title_en":  "Fuel and EV Station",
+    "members":  [
+                    {
+                        "name":  "رضا اسفندیاری",
+                        "student_id":  "",
+                        "github":  "RezaEsfandi"
+                    },
+                    {
+                        "name":  "امیررضا صباغ",
+                        "student_id":  "",
+                        "github":  ""
+                    }
+                ]
+}
