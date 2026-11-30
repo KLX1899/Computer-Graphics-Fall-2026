@@ -237,26 +237,28 @@ void barrier(float x, float yaw, float angle) {
 
 void sign() {
     glPushMatrix();
-    glTranslatef(-9, 0, 42);
-    block(0, .22f, 0, 3.6f, .44f, 1.7f, concrete);
-    block(-1.11f, 3.36f, 0, .32f, 6.28f, .38f, ink);
-    block(1.11f, 3.36f, 0, .32f, 6.28f, .38f, ink);
-    block(0, 5.0f, 0, 2.75f, 3.35f, .52f, ink);
-    for (float side : {-1.f, 1.f}) {
-        block(0, 5.87f, side * .28f, 2.57f, 1.37f, .08f, amber);
-        block(0, 4.28f, side * .28f, 2.57f, 1.64f, .08f, teal);
-        // Pump pictogram and a stepped lightning bolt on both faces.
-        block(-.12f, 5.88f, side * .35f, .62f, .94f, .08f, ink);
-        block(-.12f, 6.05f, side * .41f, .42f, .30f, .06f, white);
-        block(.32f, 5.86f, side * .36f, .32f, .11f, .08f, ink);
-        block(.51f, 5.72f, side * .36f, .12f, .40f, .08f, ink);
-        glPushMatrix();
-        glTranslatef(0, 4.28f, side * .35f);
-        glRotatef(-24, 0, 0, 1);
-        block(0, 0, 0, .23f, 1.05f, .08f, white);
-        block(-.12f, .01f, 0, .52f, .20f, .09f, white);
-        glPopMatrix();
-    }
+    glTranslatef(-8.6f, 0, 44);
+    block(0, .22f, 0, 2.8f, .44f, 1.65f, concrete);
+    block(0, 4.12f, 0, 2.05f, 7.36f, .75f, ink);
+
+    block(-.18f, 6.05f, .40f, .85f, 1.20f, .09f, amber);
+    block(-.18f, 6.25f, .46f, .63f, .37f, .05f, ink);
+    block(.37f, 6.11f, .42f, .28f, .12f, .07f, amber);
+    block(.56f, 5.94f, .42f, .12f, .42f, .07f, amber);
+    block(.43f, 5.70f, .42f, .31f, .12f, .07f, amber);
+
+    color(teal);
+    glBegin(GL_TRIANGLE_FAN);
+    glNormal3f(0, 0, 1);
+    glVertex3f(0, 3.9f, .40f);
+    glVertex3f(.28f, 4.77f, .40f);
+    glVertex3f(-.62f, 3.78f, .40f);
+    glVertex3f(-.13f, 3.78f, .40f);
+    glVertex3f(-.35f, 2.99f, .40f);
+    glVertex3f(.65f, 4.04f, .40f);
+    glVertex3f(.16f, 4.04f, .40f);
+    glVertex3f(.28f, 4.77f, .40f);
+    glEnd();
     glPopMatrix();
 }
 
@@ -326,7 +328,7 @@ public:
             ctx.addCollider({x - .39f, 0, -15.1f}, {x + .50f, 1.8f, -14.5f});
         for (float x : {3.5f, 13.5f, 23.5f, 28.5f})
             ctx.addCollider({x - .13f, 0, -16.16f}, {x + .13f, 3.9f, -15.84f});
-        ctx.addCollider({-10.8f, 0, 41.15f}, {-7.2f, 6.68f, 42.85f});
+        ctx.addCollider({-9.63f, 0, 43.62f}, {-7.57f, 7.8f, 44.38f});
 
         scenery_ = glGenLists(1);
         glNewList(scenery_, GL_COMPILE);
