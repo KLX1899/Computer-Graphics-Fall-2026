@@ -443,6 +443,7 @@ public:
         terrain(ctx);
         canopy(ctx);
         chargingShelter();
+        buildParkedEv(ctx, 21.f, chargeDepth - 17.65f);
         buildWaitingTerrace(ctx);
         buildServiceBuilding(ctx);
         barrier(11, 0, 61);
