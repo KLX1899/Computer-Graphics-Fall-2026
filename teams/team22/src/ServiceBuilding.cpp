@@ -45,6 +45,27 @@ constexpr Color darkOak{.40f, .24f, .14f};
 constexpr Color jade{.06f, .52f, .46f};
 constexpr Color porcelain{.99f, .97f, .89f};
 
+void stockedProduct(float x, float y, float z, float height, Color brand, int style) {
+    if (style == 1) {
+        block(x, y + height / 2, z, .27f, height, .26f, brand);
+        block(x + .139f, y + height * .60f, z, .014f, .046f, .195f, porcelain);
+        block(x - .139f, y + height * .60f, z, .014f, .046f, .195f, porcelain);
+        return;
+    }
+    const float radius = style == 0 ? .102f : .087f;
+    glPushMatrix();
+    glTranslatef(x, y, z);
+    drawing::color(brand);
+    citylab::shapes::cylinder(radius, height, 8);
+    glTranslatef(0, height * .38f, 0);
+    drawing::color(porcelain);
+    citylab::shapes::cylinder(radius + .003f, .045f, 8, false);
+    glTranslatef(0, height * .62f, 0);
+    drawing::color(style == 0 ? frame : brand);
+    citylab::shapes::cylinder(style == 0 ? radius : .047f, style == 0 ? .016f : .044f, 8);
+    glPopMatrix();
+}
+
 void shopShelf(Context& ctx, float x, float z) {
     solid(ctx, x, .21f, z, 1.48f, .18f, 4.35f, frame);
     ctx.addCollider({x - .74f, ground, z - 2.175f}, {x + .74f, 1.68f, z + 2.175f});
@@ -59,8 +80,8 @@ void shopShelf(Context& ctx, float x, float z) {
             for (int product = 0; product < 10; ++product) {
                 const float pz = z + (product - 4.5f) * .405f;
                 const float height = .20f + (product % 3) * .045f;
-                block(x + side * .45f, y + .035f + height / 2, pz,
-                      .32f, height, .26f, packs[(product + level) % 4]);
+                stockedProduct(x + side * .45f, y + .035f, pz, height,
+                               packs[(product + level) % 4], level);
             }
         }
     }
@@ -93,7 +114,7 @@ void wallLetter(float x, float y, float z, const char* const (&rows)[5]) {
     glEnd();
 }
 
-void serviceSign(float x, float y, const char* word) {
+void serviceSign(float x, float y, float z, const char* word) {
     constexpr const char* alphabet = "ACEFKMRT";
     constexpr const char* letters[][5] = {
         {".###.", "#...#", "#####", "#...#", "#...#"},
@@ -109,11 +130,37 @@ void serviceSign(float x, float y, const char* word) {
     for (; *word; ++word, x += .49f) {
         for (int i = 0; alphabet[i]; ++i) {
             if (alphabet[i] == *word) {
-                wallLetter(x, y, -39.998f, letters[i]);
+                wallLetter(x, y, z, letters[i]);
                 break;
             }
         }
     }
+}
+
+constexpr float coolerZ = -36.98f;
+constexpr float coolerFace = -9.21f;
+
+void drinkCooler(Context& ctx) {
+    ctx.addCollider({-10.57f, ground, coolerZ - 2.46f}, {-9.17f, 2.30f, coolerZ + 2.46f});
+    block(-10.52f, 1.22f, coolerZ, .10f, 2.2f, 4.92f, frame);
+    block(-9.85f, .25f, coolerZ, 1.35f, .28f, 4.92f, frame);
+    block(-9.85f, 2.14f, coolerZ, 1.35f, .32f, 4.92f, jade);
+    drawing::luminousPanel(-9.31f, 1.96f, coolerZ, .10f, .036f, 4.70f, {.78f, .97f, 1.f});
+    for (float edge : {-2.42f, -.82f, .82f, 2.42f})
+        block(coolerFace, 1.14f, coolerZ + edge, .105f, 1.59f, .06f, frame);
+    for (float edge : {-2.40f, 2.40f})
+        block(-9.84f, 1.14f, coolerZ + edge, 1.30f, 1.61f, .084f, frame);
+    for (int level = 0; level < 4; ++level) {
+        const float y = .43f + level * .36f;
+        block(-9.88f, y, coolerZ, 1.18f, .045f, 4.78f, {.61f, .71f, .70f});
+        for (int drink = 0; drink < 15; ++drink) {
+            constexpr Color drinks[] = {{.82f,.47f,.20f}, {.30f,.65f,.59f}, {.80f,.76f,.47f}};
+            stockedProduct(-9.55f, y + .025f, coolerZ + (drink - 7) * .30f,
+                           .17f + (drink % 3) * .03f, drinks[(drink + level) % 3], level % 3);
+        }
+    }
+    for (float offset : {-.96f, .67f, 2.29f})
+        block(-9.14f, 1.20f, coolerZ + offset, .10f, .37f, .051f, porcelain);
 }
 
 void retailGroundFloor(Context& ctx) {
@@ -138,18 +185,18 @@ void retailGroundFloor(Context& ctx) {
         block(x, 1.49f, -38.637f, .39f, .17f, .018f, jade);
     }
     block(0, 2.58f, -40.10f, 5.95f, .66f, .19f, jade);
-    serviceSign(-1.41f, 2.40f, "MARKET");
+    serviceSign(-1.41f, 2.40f, -39.998f, "MARKET");
     for (int i = -8; i <= 8; ++i)
         block(i * .34f, 1.20f, -40.11f, .18f, 2.06f, .14f, darkOak);
 
-    solid(ctx, -9.93f, 1.09f, -36.98f, 1.28f, 1.94f, 4.92f, frame);
-    for (int i = -2; i <= 2; ++i) {
-        const float z = -36.98f + i * .93f;
-        block(-9.27f, 1.18f, z, .07f, 1.46f, .85f, {.42f, .67f, .68f});
-        block(-9.22f, 1.16f, z + .34f, .08f, .37f, .055f, porcelain);
-        for (float y : {.65f, 1.02f, 1.39f, 1.77f})
-            block(-9.23f, y, z - .04f, .022f, .026f, .66f, {.27f, .46f, .48f});
-    }
+    drinkCooler(ctx);
+
+    glPushMatrix();
+    glTranslatef(10.64f, 2.47f, -32.0f);
+    glRotatef(-90, 0, 1, 0);
+    block(0, 0, 0, 2.63f, .62f, .09f, jade);
+    serviceSign(-.91f, -.18f, .054f, "CAFE");
+    glPopMatrix();
 
     for (float x : {-6.4f, 0.f, 6.4f})
         for (float z : {-32.45f, -35.4f, -38.4f})
@@ -207,7 +254,7 @@ void upstairsCafe(Context& ctx) {
     for (float x : {-8.6f, -8.24f, -7.88f, -7.52f})
         block(x, upper + 1.18f, -39.44f, .21f, .23f, .22f, porcelain);
     block(-4.35f, upper + 2.20f, -40.1f, 9.6f, .67f, .19f, jade);
-    serviceSign(-5.27f, upper + 2.02f, "CAFE");
+    serviceSign(-5.27f, upper + 2.02f, -39.998f, "CAFE");
 
     for (float x : {-7.25f, -3.25f, .75f, 4.75f}) {
         lampBar(x, 6.87f, -32.85f, 1.82f);
@@ -263,6 +310,14 @@ void drawServiceGlazing() {
     pane(-9.65f, -2.04f, .20f, 3.05f);
     pane(2.04f, 9.65f, .20f, 3.05f);
     pane(-2.01f, 2.01f, 2.74f, 3.10f);
+    glColor4f(.41f, .66f, .71f, .22f);
+    glBegin(GL_QUADS);
+    glNormal3f(1, 0, 0);
+    glVertex3f(coolerFace + .057f, .40f, coolerZ + 2.38f);
+    glVertex3f(coolerFace + .057f, .40f, coolerZ - 2.38f);
+    glVertex3f(coolerFace + .057f, 1.95f, coolerZ - 2.38f);
+    glVertex3f(coolerFace + .057f, 1.95f, coolerZ + 2.38f);
+    glEnd();
     glPopAttrib();
 }
 }
