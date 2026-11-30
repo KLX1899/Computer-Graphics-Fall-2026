@@ -135,9 +135,11 @@ void charger(float x) {
     glPopMatrix();
 }
 
+constexpr float fuelDepth = 9.f;
+
 void canopy() {
     glPushMatrix();  // station -> canopy
-    glTranslatef(-15, 0, 0);
+    glTranslatef(-15, 0, fuelDepth);
     for (float x : {-9.f, 0.f, 9.f}) {
         block(x, .11f, 0, 1.95f, .22f, 16, concrete);
         const float height = 5.3f + std::abs(x) * .194f;
@@ -292,7 +294,7 @@ void terrain(const PlotInfo& plot) {
     }};
     color(asphalt);
     prism(driveway, .015f, .018f);
-    paving(-15, .022f, 0, 27.5f, 17, {.47f, .50f, .51f});
+    paving(-15, .022f, fuelDepth, 27.5f, 17, {.47f, .50f, .51f});
     paving(0, .022f, -27.85f, 22.8f, 3.5f, concrete);
     paving(0, .022f, -26.4f, 46, 1.5f, concrete);
     paving(0, .023f, -.75f, 3.2f, 51.5f, concrete);
@@ -314,11 +316,11 @@ void terrain(const PlotInfo& plot) {
     arrow(-11, halfDepth - 15, 90);
     arrow(11, halfDepth - 15, -90);
 
-    for (float x : {-27.f, -20.f, -10.f, 8.f, 18.f, 28.f})
+    for (float x : {8.f, 18.f, 28.f})
         paving(x, .030f, 18, 3.1f, 8, {.26f, .31f, .34f});
     for (int i = -4; i <= 4; ++i)
         paving(i * .49f, .031f, 27, .23f, 4, white);
-    for (float x : {-25.f, -15.f, -5.f}) arrow(x, 13, 0);
+    for (float x : {-25.f, -15.f, -5.f}) arrow(x, fuelDepth + 13, 0);
     arrow(3, 20, 0);
     arrow(15, -8, 90);
     arrow(30, 2, 180);
@@ -343,9 +345,9 @@ public:
         ctx.addCollider({-11, 0, -40.4f}, {11, 8.35f, -29.3f});
         for (float x : {-24.f, -15.f, -6.f}) {
             for (float z : {-6.f, 6.f})
-                ctx.addCollider({x - .24f, 0, z - .30f}, {x + .24f, 5.3f + std::abs(x + 15) * .194f, z + .30f});
+                ctx.addCollider({x - .24f, 0, z + fuelDepth - .30f}, {x + .24f, 5.3f + std::abs(x + 15) * .194f, z + fuelDepth + .30f});
             for (float z : {-3.6f, 3.6f})
-                ctx.addCollider({x - .53f, 0, z - .40f}, {x + .62f, 2, z + .40f});
+                ctx.addCollider({x - .53f, 0, z + fuelDepth - .40f}, {x + .62f, 2, z + fuelDepth + .40f});
         }
         for (float x : {6.f, 11.f, 16.f, 21.f, 26.f})
             ctx.addCollider({x - .39f, 0, -15.1f}, {x + .50f, 1.8f, -14.5f});
