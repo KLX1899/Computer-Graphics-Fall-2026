@@ -332,7 +332,7 @@ void planter(float x, float z, float width, float depth) {
         glTranslatef(x, .48f, z + offset * depth);
         glScalef(.48f, .40f, .48f);
         color(offset == 0 ? Color{.37f, .56f, .20f} : Color{.23f, .43f, .19f});
-        shapes::sphere(1, 8, 5);
+        shapes::sphere(1, 8, 4);
         glPopMatrix();
     }
 }

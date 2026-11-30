@@ -12,7 +12,7 @@ struct Label {
     float width, height;
 };
 
-#include "PersianSignData.inc"
+#include "PersianSignData.h"
 
 constexpr Label labels[] = {
     noCardLabel, noRequestLabel, premiumLabel, tankerLabel, noParkingLabel,
