@@ -40,6 +40,80 @@ void pane(float x0, float x1, float y0, float y1) {
     glVertex3f(x0, y1, paneZ);
     glEnd();
 }
+constexpr Color oak{.68f, .43f, .23f};
+constexpr Color darkOak{.40f, .24f, .14f};
+constexpr Color jade{.06f, .52f, .46f};
+constexpr Color porcelain{.99f, .97f, .89f};
+
+void shopShelf(Context& ctx, float x, float z) {
+    solid(ctx, x, .21f, z, 1.48f, .18f, 4.35f, frame);
+    ctx.addCollider({x - .74f, ground, z - 2.175f}, {x + .74f, 1.68f, z + 2.175f});
+    block(x, .92f, z, .13f, 1.52f, 4.35f, darkOak);
+    constexpr Color packs[] = {{.92f, .58f, .19f}, {.2f, .58f, .5f},
+                               {.74f, .29f, .22f}, {.92f, .84f, .61f}};
+    for (int level = 0; level < 3; ++level) {
+        const float y = .37f + .44f * level;
+        block(x, y, z, 1.44f, .065f, 4.33f, oak);
+        for (float side : {-1.f, 1.f}) {
+            block(x + side * .73f, y, z, .045f, .09f, 4.33f, jade);
+            for (int product = 0; product < 10; ++product) {
+                const float pz = z + (product - 4.5f) * .405f;
+                const float height = .20f + (product % 3) * .045f;
+                block(x + side * .45f, y + .035f + height / 2, pz,
+                      .32f, height, .26f, packs[(product + level) % 4]);
+            }
+        }
+    }
+    block(x, 1.69f, z, 1.52f, .10f, 4.40f, darkOak);
+}
+
+void lampBar(float x, float y, float z, float length) {
+    block(x, y + .065f, z, length, .13f, .25f, frame);
+    glPushAttrib(GL_ENABLE_BIT | GL_CURRENT_BIT);
+    glDisable(GL_LIGHTING);
+    block(x, y - .014f, z, length - .12f, .035f, .17f, porcelain);
+    glPopAttrib();
+}
+
+void retailGroundFloor(Context& ctx) {
+    using drawing::paving;
+    // The oak aisle takes visitors from the doorway straight to the counter.
+    paving(0, ground + .007f, -34.48f, 3.65f, 9.84f, {.70f, .54f, .36f});
+    paving(0, ground + .013f, -31.08f, 3.5f, 1.65f, {.18f, .25f, .24f});
+    for (int i = 0; i < 9; ++i)
+        paving(0, ground + .010f, -32.3f - .74f * i, 3.63f, .018f, darkOak);
+    for (float z : {-32.7f, -35.6f, -38.5f})
+        for (float x : {-6.3f, 6.3f})
+            paving(x, ground + .003f, z, 8.7f, .022f, {.61f, .58f, .52f});
+
+    shopShelf(ctx, -3.48f, -35.4f);
+    shopShelf(ctx, 3.48f, -35.4f);
+    solid(ctx, 0, .61f, -38.72f, 5.85f, .98f, 1.17f, oak);
+    block(0, 1.13f, -38.72f, 6.02f, .13f, 1.32f, frame);
+    block(0, .78f, -38.12f, 5.56f, .21f, .04f, jade);
+    for (float x : {-1.65f, 1.65f}) {
+        block(x, 1.29f, -38.65f, .37f, .20f, .25f, frame);
+        block(x, 1.48f, -38.70f, .48f, .25f, .11f, frame);
+        block(x, 1.49f, -38.637f, .39f, .17f, .018f, jade);
+    }
+    block(0, 2.58f, -40.10f, 5.95f, .66f, .19f, jade);
+    for (int i = -8; i <= 8; ++i)
+        block(i * .34f, 1.20f, -40.11f, .18f, 2.06f, .14f, darkOak);
+
+    solid(ctx, -9.93f, 1.09f, -36.98f, 1.28f, 1.94f, 4.92f, frame);
+    for (int i = -2; i <= 2; ++i) {
+        const float z = -36.98f + i * .93f;
+        block(-9.27f, 1.18f, z, .07f, 1.46f, .85f, {.42f, .67f, .68f});
+        block(-9.22f, 1.16f, z + .34f, .08f, .37f, .055f, porcelain);
+        for (float y : {.65f, 1.02f, 1.39f, 1.77f})
+            block(-9.23f, y, z - .04f, .022f, .026f, .66f, {.27f, .46f, .48f});
+    }
+
+    for (float x : {-6.4f, 0.f, 6.4f})
+        for (float z : {-32.45f, -35.4f, -38.4f})
+            lampBar(x, 3.40f, z, 2.45f);
+}
+
 }
 
 void buildServiceBuilding(Context& ctx) {
@@ -67,6 +141,7 @@ void buildServiceBuilding(Context& ctx) {
     for (int i = -4; i <= 4; ++i)
         block(i * 2.45f, 5.95f, paneZ, .11f, 2.30f, .16f, frame);
     windowFrame(0, 4.83f, 7.10f, 19.6f);
+    retailGroundFloor(ctx);
 }
 
 void drawServiceGlazing() {
