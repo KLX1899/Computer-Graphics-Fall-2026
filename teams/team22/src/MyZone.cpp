@@ -1,6 +1,7 @@
 // Static geometry for SV-4. All coordinates are in plot-local metres.
 #include "Drawing.h"
 #include "Forecourt.h"
+#include "PersianSign.h"
 #include "ServiceBuilding.h"
 
 #include <array>
@@ -101,7 +102,7 @@ void hangingHose(float x, float y, float z, float stretch) {
     }
 }
 
-void pump(float x, float z) {
+void pump(float x, float z, Color grade) {
     glPushMatrix();
     glTranslatef(x, .20f, z);
     glPushMatrix();
@@ -110,11 +111,11 @@ void pump(float x, float z) {
     prism(cabinet, 0, 1);
     glPopMatrix();
     for (float side : {-1.f, 1.f}) {
-        block(0, .54f, side * .399f, .76f, .72f, .035f, amber);
+        block(0, .54f, side * .399f, .76f, .72f, .035f, grade);
         block(0, 1.26f, side * .399f, .73f, .48f, .03f, ink);
         block(0, 1.34f, side * .421f, .44f, .16f, .014f, teal);
     }
-    block(0, 1.78f, 0, .89f, .12f, .71f, amber);
+    block(0, 1.78f, 0, .89f, .12f, .71f, grade);
     block(.53f, .98f, 0, .16f, .33f, .16f, ink);
     hangingHose(.63f, 1.48f, .12f, 1.05f);
     glPopMatrix();
@@ -170,20 +171,39 @@ void bollard(float x, float z) {
     glPopMatrix();
 }
 
+void fuelIslandSigns(float x, bool premium) {
+    const Color green{.035f, .43f, .30f};
+    block(x, 1.03f, 7.24f, .085f, 1.68f, .10f, ink);
+    block(x, 1.89f, 7.24f, 1.72f, .64f, .115f, ink);
+    block(x, 1.89f, 7.304f, 1.64f, .565f, .018f, {.96f, .93f, .84f});
+    persianSign(Notice::noCard, x, 2.013f, 7.316f, 1.46f, .175f, ink);
+    persianSign(Notice::noRequest, x, 1.775f, 7.316f, 1.47f, .148f, ink);
+    if (premium) {
+        block(x, 2.53f, 7.24f, 1.72f, .48f, .12f, green);
+        persianSign(Notice::premium, x, 2.54f, 7.305f, 1.40f, .25f, white);
+    }
+}
+
 void canopy(Context& ctx) {
     int bay = 1;
     glPushMatrix();  // station -> canopy
     glTranslatef(-15, 0, fuelDepth);
     for (float x : {-9.f, 0.f, 9.f}) {
+        const bool premium = x > 0;
+        const Color grade = premium ? Color{.07f, .48f, .31f} : amber;
+        fuelIslandSigns(x, premium);
+        const float plotX = x - 15;
+        ctx.addCollider({plotX - .86f, .22f, fuelDepth + 7.16f},
+                        {plotX + .86f, premium ? 2.77f : 2.21f, fuelDepth + 7.32f});
         block(x, .11f, 0, 1.95f, .22f, 16, white);
         block(x, .205f, 0, 1.72f, .05f, 15.62f, concrete);
         for (float end : {-7.8f, 7.8f})
-            block(x, .228f, end, 1.65f, .012f, .20f, amber);
+            block(x, .228f, end, 1.65f, .012f, .20f, grade);
         const float height = 5.3f + std::abs(x) * .194f;
         for (float z : {-6.f, 6.f})
             block(x, height / 2, z, .48f, height, .60f, ink);
         for (float z : {-3.6f, 3.6f}) {
-            pump(x, z);
+            pump(x, z, grade);
             bayNumber(bay++, x, z + .31f);
             for (float offset : {-.82f, .82f}) {
                 const float guardZ = z + 1.10f;
