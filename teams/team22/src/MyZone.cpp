@@ -265,7 +265,29 @@ void planter(float x, float z, float width, float depth) {
     }
 }
 
-void terrain(const PlotInfo& plot) {
+void tree(Context& ctx, float x, float z, float size) {
+    glPushMatrix();
+    glTranslatef(x, 0, z);
+    glScalef(size, size, size);
+    color({.38f, .27f, .17f});
+    shapes::cylinder(.19f, 3.2f, 8);
+    for (const glm::vec3& crown : {glm::vec3{-.55f, 3.55f, 0},
+                                   glm::vec3{.63f, 3.77f, .10f},
+                                   glm::vec3{0, 4.38f, -.47f}}) {
+        glPushMatrix();
+        glTranslatef(crown.x, crown.y, crown.z);
+        glScalef(1, 1.18f, .88f);
+        color(crown.x < 0.f ? Color{.27f, .48f, .20f} : Color{.39f, .56f, .20f});
+        shapes::sphere(1.13f, 8, 5);
+        glPopMatrix();
+    }
+    glPopMatrix();
+    const float radius = .19f * size;
+    ctx.addCollider({x - radius, 0, z - radius}, {x + radius, 3.2f * size, z + radius});
+}
+
+void terrain(Context& ctx) {
+    const auto& plot = ctx.plot();
     const float halfWidth = plot.width / 2;
     const float halfDepth = plot.depth / 2;
     paving(0, .009f, 0, plot.width, plot.depth, grass);
@@ -318,6 +340,13 @@ void terrain(const PlotInfo& plot) {
             lamp(x, z);
         }
     }
+    for (float side : {-1.f, 1.f}) {
+        for (float z : {-31.f, -15.f, 10.f, 28.f})
+            tree(ctx, side * (halfWidth - 3.2f), z, .92f);
+        for (float x : {14.8f, 24.f, 32.f})
+            tree(ctx, side * x, -halfDepth + 6.f, 1.12f);
+    }
+
     for (float x : {-24.f, -12.f, 0.f, 12.f, 24.f}) {
         block(x, .18f, -halfDepth + 4, 8, .36f, 3.4f, concrete);
         block(x, .33f, -halfDepth + 4, 7.7f, .10f, 3.1f, grass);
@@ -342,7 +371,7 @@ public:
 
         scenery_ = glGenLists(1);
         glNewList(scenery_, GL_COMPILE);
-        terrain(ctx.plot());
+        terrain(ctx);
         canopy();
         chargingShelter();
         buildServiceBuilding(ctx);
