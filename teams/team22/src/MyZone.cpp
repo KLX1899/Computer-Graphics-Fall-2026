@@ -1,0 +1,321 @@
+// Static geometry for SV-4. All coordinates are in plot-local metres.
+#include <citylab/CityLab.h>
+
+#include <array>
+#include <cmath>
+
+namespace team22 {
+namespace {
+using namespace citylab;
+
+using Color = glm::vec3;
+const Color asphalt{.21f, .25f, .29f};
+const Color concrete{.67f, .71f, .72f};
+const Color white{.94f, .96f, .94f};
+const Color ink{.08f, .19f, .24f};
+const Color glass{.25f, .53f, .62f};
+const Color teal{.04f, .65f, .59f};
+const Color amber{1.f, .61f, .17f};
+const Color grass{.32f, .49f, .29f};
+
+void color(Color c) {
+    glColor3f(c.r, c.g, c.b);
+}
+
+void block(float x, float y, float z, float w, float h, float d, Color c) {
+    glPushMatrix();
+    glTranslatef(x, y, z);
+    glScalef(w, h, d);
+    color(c);
+    shapes::box(1, 1, 1);
+    glPopMatrix();
+}
+
+void paving(float x, float y, float z, float w, float d, Color c) {
+    glPushMatrix();
+    glTranslatef(x, y, z);
+    color(c);
+    shapes::plane(w, d);
+    glPopMatrix();
+}
+
+void vertex(glm::vec3 v) {
+    glVertex3f(v.x, v.y, v.z);
+}
+
+// The profile is convex and winds counterclockwise in the XZ coordinate pair.
+// Its two caps and N side quads form a closed solid.
+template <std::size_t N>
+void prism(const std::array<glm::vec2, N>& outline, float bottom, float top) {
+    glBegin(GL_POLYGON);
+    glNormal3f(0, 1, 0);
+    for (auto i = outline.rbegin(); i != outline.rend(); ++i)
+        vertex({i->x, top, i->y});
+    glEnd();
+
+    glBegin(GL_POLYGON);
+    glNormal3f(0, -1, 0);
+    for (auto i = outline.rbegin(); i != outline.rend(); ++i)
+        vertex({i->x, bottom, i->y});
+    glEnd();
+
+    glBegin(GL_QUADS);
+    for (std::size_t i = 0; i < N; ++i) {
+        const auto a = outline[i];
+        const auto b = outline[(i + 1) % N];
+        const auto n = glm::normalize(glm::vec2{b.y - a.y, a.x - b.x});
+        glNormal3f(n.x, 0, n.y);
+        vertex({a.x, bottom, a.y});
+        vertex({b.x, bottom, b.y});
+        vertex({b.x, top, b.y});
+        vertex({a.x, top, a.y});
+    }
+    glEnd();
+}
+
+const std::array<glm::vec2, 8> cabinet{{
+    {-.4f, .5f}, {-.5f, .4f}, {-.5f, -.4f}, {-.4f, -.5f},
+    {.4f, -.5f}, {.5f, -.4f}, {.5f, .4f}, {.4f, .5f}
+}};
+const std::array<glm::vec2, 3> arrowhead{{{-1, 1}, {0, -1}, {1, 1}}};
+const std::array<glm::vec2, 4> lightHousing{{
+    {-.40f, .28f}, {-.55f, -.28f}, {.55f, -.28f}, {.40f, .28f}
+}};
+
+void lamp(float x, float z) {
+    block(x, 2.25f, z, .16f, 4.5f, .16f, ink);
+    block(x, 4.45f, z - .35f, .15f, .12f, .8f, ink);
+    glPushMatrix();
+    glTranslatef(x, 4.31f, z - .78f);
+    color(white);
+    prism(lightHousing, 0, .14f);
+    glPopMatrix();
+}
+
+void arrow(float x, float z, float heading) {
+    glPushMatrix();
+    glTranslatef(x, .033f, z);
+    glRotatef(heading, 0, 1, 0);
+    color(white);
+    prism(arrowhead, 0, .008f);
+    paving(0, .005f, 1.65f, .45f, 1.3f, white);
+    glPopMatrix();
+}
+
+void pump(float x, float z) {
+    glPushMatrix();
+    glTranslatef(x, .20f, z);
+    glPushMatrix();
+    glScalef(1.05f, 1.8f, .78f);
+    color(white);
+    prism(cabinet, 0, 1);
+    glPopMatrix();
+    for (float side : {-1.f, 1.f}) {
+        block(0, 1.26f, side * .399f, .73f, .48f, .03f, ink);
+        block(0, 1.34f, side * .421f, .44f, .16f, .014f, teal);
+    }
+    block(0, 1.78f, 0, .89f, .12f, .71f, amber);
+    block(.53f, .98f, 0, .16f, .33f, .16f, ink);
+    glPopMatrix();
+}
+
+void charger(float x) {
+    glPushMatrix();
+    glTranslatef(x, .14f, -23.8f);
+    glPushMatrix();
+    glScalef(.78f, 1.62f, .56f);
+    color(teal);
+    prism(cabinet, 0, 1);
+    glPopMatrix();
+    block(0, 1.22f, .29f, .48f, .34f, .04f, ink);
+    block(0, 1.29f, .32f, .28f, .11f, .02f, white);
+    block(.43f, .91f, .13f, .14f, .29f, .14f, ink);
+    glPopMatrix();
+}
+
+void canopy() {
+    glPushMatrix();  // station -> canopy
+    glTranslatef(-15, 0, 0);
+    for (float x : {-9.f, 0.f, 9.f}) {
+        block(x, .11f, 0, 1.95f, .22f, 16, concrete);
+        for (float z : {-6.f, 6.f})
+            block(x, 2.65f, z, .48f, 5.3f, .60f, ink);
+        for (float z : {-3.6f, 3.6f}) pump(x, z);
+    }
+
+    glPushMatrix();  // canopy -> roof
+    glTranslatef(0, 5.3f, 0);
+    block(0, .16f, 0, 27, .32f, 19, white);
+    for (float z : {-9.48f, 9.48f}) {
+        block(0, .25f, z, 27, .50f, .16f, ink);
+        block(0, .43f, z, 27, .12f, .19f, teal);
+    }
+    for (float x : {-13.42f, 13.42f})
+        block(x, .25f, 0, .16f, .50f, 19, ink);
+
+    for (float x : {-11.f, -7.f, -3.f, 3.f, 7.f, 11.f}) {
+        for (float z : {-5.6f, 5.6f}) {
+            glPushMatrix();  // roof -> fixture
+            glTranslatef(x, 0, z);
+            block(0, -.10f, 0, 1.50f, .20f, .52f, ink);
+            block(0, -.22f, 0, 1.34f, .06f, .37f, white);
+            glPopMatrix();
+        }
+    }
+    glPopMatrix();
+    glPopMatrix();
+}
+
+void chargingShelter() {
+    block(16, .08f, -24, 27, .16f, 2.8f, concrete);
+    for (float x : {3.5f, 13.5f, 23.5f, 28.5f})
+        block(x, 1.95f, -25, .26f, 3.9f, .32f, ink);
+    block(16, 3.88f, -22.5f, 27, .30f, 6.4f, white);
+    block(16, 3.88f, -19.3f, 27, .36f, .14f, teal);
+    for (int i = 0; i < 5; ++i) {
+        const float x = 6.f + i * 5.f;
+        charger(x);
+        paving(x, .027f, -17.9f, 2.85f, 6.8f, {.08f, .36f, .34f});
+        paving(x - 1.52f, .032f, -17.9f, .11f, 6.8f, white);
+        paving(x + 1.52f, .032f, -17.9f, .11f, 6.8f, white);
+        paving(x, .033f, -15.0f, .28f, 1.55f, white);
+        paving(x, .034f, -15.0f, .82f, .23f, white);
+    }
+}
+
+void serviceBuilding() {
+    block(-12, .15f, -35, 23, .30f, 12, concrete);
+    block(-12, 1.67f, -35, 22, 3.25f, 11, white);
+    block(-12, 5.00f, -36, 20, 3.42f, 9, ink);
+    block(-16.5f, 7.38f, -36, 10.4f, 1.56f, 8.8f, white);
+    block(-16.5f, 8.26f, -36, 11.2f, .32f, 9.3f, teal);
+    block(-12, 3.38f, -34.5f, 23, .22f, 12.5f, teal);
+    for (float x : {-20.f, -17.f, -14.f, -8.f, -5.f, -2.f}) {
+        block(x, 1.62f, -29.46f, 2.52f, 1.63f, .08f, ink);
+        block(x, 1.62f, -29.40f, 2.38f, 1.48f, .06f, glass);
+        block(x, 4.99f, -31.45f, 2.35f, 1.70f, .10f, glass);
+    }
+    for (float x : {-10.78f, -9.62f}) {
+        block(x, 1.16f, -29.38f, 1.10f, 2.16f, .17f, ink);
+        block(x, 1.35f, -29.27f, .94f, 1.61f, .06f, glass);
+        block(x, 1.12f, -29.21f, .27f, .07f, .08f, white);
+    }
+}
+
+// Stations stand on either side of the optional service lane.
+// The arm is centered at x=0 in its own frame, with the hinge at x=-2.4.
+void barrier(float x, float yaw, float angle) {
+    glPushMatrix();
+    glTranslatef(x, 0, 26);
+    glRotatef(yaw, 0, 1, 0);
+    block(0, .6f, 0, .34f, 1.2f, .42f, ink);
+    glTranslatef(2.4f, 1.05f, 0);
+    const glm::vec3 pivot{-2.4f, 0, .16f};
+    glTranslatef(pivot.x, pivot.y, pivot.z);
+    glRotatef(angle, 0, 0, 1);
+    glTranslatef(-pivot.x, -pivot.y, -pivot.z);
+    block(0, 0, .16f, 4.8f, .12f, .16f, white);
+    for (float offset : {.7f, 1.8f, 2.9f, 4.f})
+        block(offset - 2.4f, 0, .16f, .52f, .128f, .168f, amber);
+    glPopMatrix();
+}
+
+void sign() {
+    glPushMatrix();
+    glTranslatef(-9, 0, 42);
+    block(0, .22f, 0, 3.6f, .44f, 1.7f, concrete);
+    block(-1.11f, 3.36f, 0, .32f, 6.28f, .38f, ink);
+    block(1.11f, 3.36f, 0, .32f, 6.28f, .38f, ink);
+    block(0, 5.0f, 0, 2.75f, 3.35f, .52f, ink);
+    for (float side : {-1.f, 1.f}) {
+        block(0, 5.87f, side * .28f, 2.57f, 1.37f, .08f, amber);
+        block(0, 4.28f, side * .28f, 2.57f, 1.64f, .08f, teal);
+        // Pump pictogram and a stepped lightning bolt on both faces.
+        block(-.12f, 5.88f, side * .35f, .62f, .94f, .08f, ink);
+        block(-.12f, 6.05f, side * .41f, .42f, .30f, .06f, white);
+        block(.32f, 5.86f, side * .36f, .32f, .11f, .08f, ink);
+        block(.51f, 5.72f, side * .36f, .12f, .40f, .08f, ink);
+        glPushMatrix();
+        glTranslatef(0, 4.28f, side * .35f);
+        glRotatef(-24, 0, 0, 1);
+        block(0, 0, 0, .23f, 1.05f, .08f, white);
+        block(-.12f, .01f, 0, .52f, .20f, .09f, white);
+        glPopMatrix();
+    }
+    glPopMatrix();
+}
+
+void terrain(const PlotInfo& plot) {
+    const float halfWidth = plot.width / 2;
+    const float halfDepth = plot.depth / 2;
+    paving(0, .009f, 0, plot.width, plot.depth, grass);
+    paving(0, .016f, 0, plot.width - 12, plot.depth - 16, asphalt);
+    paving(0, .017f, halfDepth - 5, plot.gateWidth - .2f, 10, asphalt);
+    paving(-15, .022f, 0, 27.5f, 17, {.47f, .50f, .51f});
+    paving(-12, .022f, -28, 23, 3.2f, concrete);
+    paving(0, .022f, -26.4f, 46, 1.5f, concrete);
+    paving(0, .023f, -.75f, 2, 51.5f, concrete);
+    paving(0, .023f, halfDepth / 2 + 12.5f, 2, halfDepth - 25, concrete);
+
+    for (float x : {-27.f, -20.f, -10.f, 8.f, 18.f, 28.f})
+        paving(x, .030f, 18, 3.1f, 8, {.26f, .31f, .34f});
+    for (int i = -4; i <= 4; ++i)
+        paving(i * .49f, .031f, 24.7f, .23f, 3.2f, white);
+    for (float z : {45.f, 40.f, 28.f, 18.f})
+        paving(4.7f, .031f, z, .12f, 2.2f, white);
+    for (float x : {-25.f, -15.f, -5.f}) arrow(x, 13, 0);
+    arrow(3, 43, 0);
+    arrow(3, 20, 0);
+    arrow(15, -8, 90);
+    arrow(30, 2, 180);
+
+    for (float z : {-35.f, -18.f, 0.f, 18.f, 35.f}) {
+        for (float x : {-halfWidth + 3.4f, halfWidth - 3.4f}) {
+            block(x, .18f, z, 3.9f, .36f, 5.2f, concrete);
+            block(x, .33f, z, 3.6f, .10f, 4.9f, grass);
+            lamp(x, z);
+        }
+    }
+    for (float x : {-24.f, -12.f, 0.f, 12.f, 24.f}) {
+        block(x, .18f, -halfDepth + 4, 8, .36f, 3.4f, concrete);
+        block(x, .33f, -halfDepth + 4, 7.7f, .10f, 3.1f, grass);
+    }
+}
+}  // namespace
+
+class FuelStation : public citylab::Zone {
+public:
+    void init(citylab::Context& ctx) override {
+        ctx.addCollider({-23, 0, -40.5f}, {-1, 8.42f, -29.5f});
+        for (float x : {-24.f, -15.f, -6.f}) {
+            for (float z : {-6.f, 6.f})
+                ctx.addCollider({x - .24f, 0, z - .30f}, {x + .24f, 5.3f, z + .30f});
+            for (float z : {-3.6f, 3.6f})
+                ctx.addCollider({x - .53f, 0, z - .40f}, {x + .62f, 2, z + .40f});
+        }
+        for (float x : {6.f, 11.f, 16.f, 21.f, 26.f})
+            ctx.addCollider({x - .39f, 0, -24.1f}, {x + .50f, 1.8f, -23.5f});
+        ctx.addCollider({-10.8f, 0, 41.15f}, {-7.2f, 6.68f, 42.85f});
+
+        scenery_ = glGenLists(1);
+        glNewList(scenery_, GL_COMPILE);
+        terrain(ctx.plot());
+        canopy();
+        chargingShelter();
+        serviceBuilding();
+        barrier(11, 0, 61);
+        barrier(21, 180, 51);
+        sign();
+        glEndList();
+    }
+
+    void draw(const citylab::Context&) const override {
+        glCallList(scenery_);
+    }
+
+private:
+    GLuint scenery_ = 0;
+};
+}  // namespace team22
+
+CITYLAB_REGISTER_ZONE(team22::FuelStation);
