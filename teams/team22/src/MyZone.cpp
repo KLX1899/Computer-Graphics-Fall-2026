@@ -190,21 +190,19 @@ void chargingShelter() {
 }
 
 void serviceBuilding() {
-    block(-12, .15f, -35, 23, .30f, 12, concrete);
-    block(-12, 1.67f, -35, 22, 3.25f, 11, white);
-    block(-12, 5.00f, -36, 20, 3.42f, 9, ink);
-    block(-16.5f, 7.38f, -36, 10.4f, 1.56f, 8.8f, white);
-    block(-16.5f, 8.26f, -36, 11.2f, .32f, 9.3f, teal);
-    block(-12, 3.38f, -34.5f, 23, .22f, 12.5f, teal);
-    for (float x : {-20.f, -17.f, -14.f, -8.f, -5.f, -2.f}) {
-        block(x, 1.62f, -29.46f, 2.52f, 1.63f, .08f, ink);
-        block(x, 1.62f, -29.40f, 2.38f, 1.48f, .06f, glass);
-        block(x, 4.99f, -31.45f, 2.35f, 1.70f, .10f, glass);
-    }
-    for (float x : {-10.78f, -9.62f}) {
-        block(x, 1.16f, -29.38f, 1.10f, 2.16f, .17f, ink);
-        block(x, 1.35f, -29.27f, .94f, 1.61f, .06f, glass);
-        block(x, 1.12f, -29.21f, .27f, .07f, .08f, white);
+    block(0, .13f, -35, 22.8f, .26f, 11.6f, concrete);
+    block(0, 4.12f, -35, 22, 8.0f, 10.8f, white);
+    block(0, 8.18f, -35, 22.6f, .34f, 11.3f, white);
+    block(0, 3.67f, -29.45f, 22.3f, .27f, .55f, amber);
+    block(0, 5.85f, -29.55f, 19.8f, 2.45f, .20f, ink);
+    block(0, 1.74f, -29.52f, 19.8f, 3.0f, .18f, ink);
+    for (float x : {-8.6f, -5.75f, -2.9f, 0.f, 2.9f, 5.75f, 8.6f})
+        block(x, 5.85f, -29.41f, 2.65f, 2.14f, .10f, glass);
+    for (float x : {-8.1f, -5.35f, 5.35f, 8.1f})
+        block(x, 1.74f, -29.39f, 2.55f, 2.71f, .10f, glass);
+    for (float x : {-1.17f, 1.17f}) {
+        block(x, 1.39f, -29.36f, 2.18f, 2.65f, .12f, glass);
+        block(x * .36f, 1.22f, -29.26f, .33f, .07f, .10f, white);
     }
 }
 
@@ -267,7 +265,7 @@ void terrain(const PlotInfo& plot) {
     color(asphalt);
     prism(driveway, .015f, .018f);
     paving(-15, .022f, 0, 27.5f, 17, {.47f, .50f, .51f});
-    paving(-12, .022f, -28, 23, 3.2f, concrete);
+    paving(0, .022f, -27.85f, 22.8f, 3.5f, concrete);
     paving(0, .022f, -26.4f, 46, 1.5f, concrete);
     paving(0, .023f, -.75f, 2, 51.5f, concrete);
 
@@ -306,7 +304,7 @@ void terrain(const PlotInfo& plot) {
 class FuelStation : public citylab::Zone {
 public:
     void init(citylab::Context& ctx) override {
-        ctx.addCollider({-23, 0, -40.5f}, {-1, 8.42f, -29.5f});
+        ctx.addCollider({-11, 0, -40.4f}, {11, 8.35f, -29.3f});
         for (float x : {-24.f, -15.f, -6.f}) {
             for (float z : {-6.f, 6.f})
                 ctx.addCollider({x - .24f, 0, z - .30f}, {x + .24f, 5.3f + std::abs(x + 15) * .194f, z + .30f});
