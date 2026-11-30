@@ -16,8 +16,7 @@ using drawing::Color;
 const Color asphalt{.21f, .25f, .29f};
 const Color concrete{.67f, .71f, .72f};
 const Color white{.94f, .96f, .94f};
-const Color ink{.08f, .19f, .24f};
-const Color glass{.25f, .53f, .62f};
+const Color ink{.12f, .15f, .16f};
 const Color teal{.04f, .65f, .59f};
 const Color amber{1.f, .61f, .17f};
 const Color grass{.32f, .49f, .29f};
@@ -118,7 +117,8 @@ void charger(float x) {
     glPopMatrix();
 }
 
-constexpr float fuelDepth = 9.f;
+constexpr float fuelDepth = 16.f;
+constexpr float chargeDepth = 18.f;
 
 void canopy() {
     glPushMatrix();  // station -> canopy
@@ -133,13 +133,15 @@ void canopy() {
 
     glPushMatrix();  // canopy -> roof valley
     glTranslatef(0, 5.3f, 0);
-    block(0, .17f, 0, .32f, .34f, 19, white);
+    block(0, .32f, 0, .32f, .64f, 19, white);
     for (float wing : {-1.f, 1.f}) {
         glPushMatrix();  // roof valley -> folded wing
         glRotatef(wing * 11.f, 0, 0, 1);
-        block(wing * 7, .20f, 0, 14, .40f, 19, white);
+        block(wing * 7, .32f, 0, 14, .64f, 19, white);
         for (float z : {-9.48f, 9.48f})
-            block(wing * 7, .18f, z, 14, .28f, .16f, amber);
+            block(wing * 7, .53f, z, 14, .36f, .26f, white);
+        for (float z : {-9.48f, 9.48f})
+            block(wing * 7, .30f, z, 14, .16f, .28f, amber);
         block(wing * 13.95f, .18f, 0, .14f, .28f, 19, amber);
         for (float z : {-8.f, -5.3f, -2.7f, 0.f, 2.7f, 5.3f, 8.f})
             block(wing * 7, -.12f, z, 13.8f, .25f, .19f, white);
@@ -161,15 +163,15 @@ void canopy() {
 
 void chargingShelter() {
     glPushMatrix();
-    glTranslatef(0, 0, 9);
+    glTranslatef(0, 0, chargeDepth);
     block(16, .08f, -24, 27, .16f, 2.8f, concrete);
     for (float x : {3.5f, 13.5f, 23.5f, 28.5f})
         block(x, 1.95f, -25, .26f, 3.9f, .32f, ink);
     glPushMatrix();
     glTranslatef(16, 4.12f, -20.6f);
     glRotatef(-5, 1, 0, 0);
-    block(0, 0, 0, 27, .29f, 10.1f, white);
-    block(0, 0, 5.04f, 27, .30f, .16f, teal);
+    block(0, 0, 0, 27, .40f, 10.1f, white);
+    block(0, .035f, 5.04f, 27, .32f, .19f, teal);
     for (float x : {-13.4f, 13.4f})
         block(x, 0, 0, .18f, .30f, 10.1f, teal);
     for (int i = -5; i <= 5; ++i)
@@ -315,9 +317,9 @@ public:
                 ctx.addCollider({x - .53f, 0, z + fuelDepth - .40f}, {x + .62f, 2, z + fuelDepth + .40f});
         }
         for (float x : {6.f, 11.f, 16.f, 21.f, 26.f})
-            ctx.addCollider({x - .39f, 0, -15.1f}, {x + .50f, 1.8f, -14.5f});
+            ctx.addCollider({x - .39f, 0, chargeDepth - 24.1f}, {x + .50f, 1.8f, chargeDepth - 23.5f});
         for (float x : {3.5f, 13.5f, 23.5f, 28.5f})
-            ctx.addCollider({x - .13f, 0, -16.16f}, {x + .13f, 3.9f, -15.84f});
+            ctx.addCollider({x - .13f, 0, chargeDepth - 25.16f}, {x + .13f, 3.9f, chargeDepth - 24.84f});
         ctx.addCollider({-9.63f, 0, 43.62f}, {-7.57f, 7.8f, 44.38f});
 
         scenery_ = glGenLists(1);
