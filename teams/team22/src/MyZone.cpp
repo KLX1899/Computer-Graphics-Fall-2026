@@ -1,5 +1,6 @@
 // Static geometry for SV-4. All coordinates are in plot-local metres.
 #include "Drawing.h"
+#include "Forecourt.h"
 #include "ServiceBuilding.h"
 
 #include <array>
@@ -442,6 +443,7 @@ public:
         terrain(ctx);
         canopy(ctx);
         chargingShelter();
+        buildWaitingTerrace(ctx);
         buildServiceBuilding(ctx);
         barrier(11, 0, 61);
         barrier(21, 180, 51);
