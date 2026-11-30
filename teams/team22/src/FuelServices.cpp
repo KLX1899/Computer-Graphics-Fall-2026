@@ -92,9 +92,12 @@ void office(citylab::Context& ctx) {
 void buildStaffFacilities(citylab::Context& ctx) {
     office(ctx);
     attendant(ctx, -7.75f, .02f, 22.20f, 18);
-    block(-7.75f, 1.03f, 22.84f, .074f, 1.93f, .089f, steel);
-    block(-7.75f, 2.035f, 22.84f, 1.24f, .24f, .09f, jade);
-    persianSign(Notice::staff, -7.75f, 2.034f, 22.891f, 1.11f, .15f, ivory);
+    constexpr float markerX = -8.90f, markerZ = 22.84f;
+    block(markerX, 1.03f, markerZ, .074f, 1.93f, .089f, steel);
+    block(markerX, 2.035f, markerZ, 1.24f, .24f, .09f, jade);
+    persianSign(Notice::staff, markerX, 2.034f, markerZ + .051f, 1.11f, .15f, ivory);
+    ctx.addCollider({markerX - .04f, .065f, markerZ - .05f},
+                    {markerX + .04f, 2.16f, markerZ + .05f});
 }
 void buildTankerBay(citylab::Context& ctx) {
     constexpr float x = -27.65f, z = -17.5f;
