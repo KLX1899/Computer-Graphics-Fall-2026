@@ -230,23 +230,89 @@ void stairAndLanding(Context& ctx) {
     glPopMatrix();
 }
 
+void ceramicCup(float x, float y, float z, Color glaze) {
+    glPushMatrix();
+    glTranslatef(x, y, z);
+    drawing::color(glaze);
+    citylab::shapes::cylinder(.075f, .117f, 12);
+    glTranslatef(0, .118f, 0);
+    drawing::color({.32f, .18f, .10f});
+    citylab::shapes::disk(.060f, 12);
+    glPopMatrix();
+}
+
+void cafePlant(Context& ctx, float x, float z) {
+    ctx.addCollider({x - .26f, upper, z - .26f}, {x + .26f, upper + .53f, z + .26f});
+    glPushMatrix();
+    glTranslatef(x, upper, z);
+    drawing::color({.76f, .45f, .33f});
+    citylab::shapes::cylinder(.26f, .44f, 12);
+    glTranslatef(0, .443f, 0);
+    drawing::color(darkOak);
+    citylab::shapes::disk(.225f, 12);
+    for (float angle : {0.f, 72.f, 144.f, 216.f, 288.f}) {
+        glPushMatrix();
+        glRotatef(angle, 0, 1, 0);
+        glRotatef(28, 1, 0, 0);
+        glTranslatef(0, .28f, 0);
+        glScalef(.092f, .31f, .080f);
+        drawing::color({.31f, .55f, .24f});
+        citylab::shapes::sphere(1, 8, 5);
+        glPopMatrix();
+    }
+    glPopMatrix();
+}
+
+void pendant(float x, float z) {
+    block(x, 7.19f, z, .045f, 1.68f, .045f, frame);
+    glPushMatrix();
+    glTranslatef(x, 6.27f, z);
+    drawing::color({.77f, .43f, .19f});
+    citylab::shapes::cone(.31f, .34f, 16);
+    glPopMatrix();
+    drawing::luminousPanel(x, 6.252f, z, .37f, .036f, .37f, {1, .83f, .58f});
+}
+
+void windowBar(Context& ctx) {
+    constexpr float z = -30.18f;
+    solid(ctx, -.60f, upper + .88f, z, 15.3f, .095f, .63f, oak);
+    for (float x : {-7.6f, -2.95f, 1.65f, 6.3f})
+        block(x, upper + .44f, z - .16f, .075f, .87f, .10f, frame);
+    for (float x : {-6.62f, -3.27f, .08f, 3.43f, 6.35f}) {
+        solid(ctx, x, upper + .325f, -31.145f, .38f, .65f, .39f, frame);
+        block(x, upper + .68f, -31.145f, .48f, .13f, .45f, jade);
+        ceramicCup(x + .22f, upper + .929f, z, porcelain);
+    }
+    cafePlant(ctx, -9.50f, -30.48f);
+    cafePlant(ctx, 7.49f, -30.42f);
+}
+
 void cafeTable(Context& ctx, float x, float z) {
     solid(ctx, x, upper + .36f, z, .15f, .72f, .15f, frame);
     solid(ctx, x, upper + .74f, z, 1.48f, .10f, .85f, oak);
     for (float side : {-1.f, 1.f}) {
         const float seatZ = z + side * .84f;
-        solid(ctx, x, upper + .31f, seatZ, 1.30f, .61f, .50f, jade);
-        block(x, upper + .68f, seatZ + side * .22f, 1.30f, .48f, .11f, jade);
-        block(x, upper + .57f, seatZ, 1.21f, .10f, .44f, {.31f, .63f, .53f});
+        for (float leg : {-.23f, .23f})
+            block(x + leg, upper + .19f, seatZ, .047f, .38f, .38f, frame);
+        solid(ctx, x, upper + .40f, seatZ, .61f, .12f, .51f, jade);
+        block(x, upper + .63f, seatZ + side * .22f, .61f, .45f, .12f, jade);
+        block(x, upper + .47f, seatZ, .54f, .07f, .43f, {.31f, .63f, .53f});
     }
-    block(x, upper + .85f, z, .24f, .13f, .20f, porcelain);
-    block(x, upper + .92f, z, .18f, .06f, .18f, jade);
+    ceramicCup(x - .29f, upper + .79f, z + .18f, porcelain);
+    ceramicCup(x + .29f, upper + .79f, z - .18f, jade);
 }
 
 void upstairsCafe(Context& ctx) {
-    drawing::paving(0, upper + .007f, -33.2f, 14.5f, 5.85f, {.67f, .52f, .38f});
+    drawing::paving(-1.35f, upper + .007f, -34.04f, 18.06f, 8.67f, {.67f, .52f, .38f});
+    for (int i = 0; i < 25; ++i) {
+        const float x = -10.0f + i * .72f;
+        drawing::paving(x, upper + .009f, -34.04f, .016f, 8.64f, {.51f, .36f, .23f});
+        drawing::paving(x + .35f, upper + .009f, i % 2 == 0 ? -33.8f : -36.1f,
+                        .68f, .014f, {.51f, .36f, .23f});
+    }
+    windowBar(ctx);
     for (float x : {-6.30f, -2.35f, 1.60f, 5.55f})
-        cafeTable(ctx, x, -32.85f);
+        cafeTable(ctx, x, -33.30f);
     solid(ctx, -4.35f, upper + .50f, -39.40f, 9.9f, 1, 1.19f, oak);
     block(-4.35f, upper + 1.01f, -39.40f, 10.1f, .12f, 1.32f, frame);
     block(-3.15f, upper + 1.29f, -39.47f, 1.04f, .49f, .58f, frame);
@@ -256,11 +322,10 @@ void upstairsCafe(Context& ctx) {
     block(-4.35f, upper + 2.20f, -40.1f, 9.6f, .67f, .19f, jade);
     serviceSign(-5.27f, upper + 2.02f, -39.998f, "CAFE");
 
-    for (float x : {-7.25f, -3.25f, .75f, 4.75f}) {
-        lampBar(x, 6.87f, -32.85f, 1.82f);
-        for (float side : {-1.f, 1.f})
-            block(x + side * .64f, 7.46f, -32.85f, .045f, 1.10f, .045f, frame);
-    }
+    for (float x : {-6.30f, -2.35f, 1.60f, 5.55f})
+        pendant(x, -33.30f);
+    for (int i = 0; i < 12; ++i)
+        block(-9.45f + i * .89f, upper + .49f, -38.79f, .046f, .72f, .03f, darkOak);
     lampBar(-4.35f, 7.12f, -38.88f, 8.65f);
 }
 
