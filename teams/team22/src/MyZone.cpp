@@ -138,15 +138,60 @@ void charger(float x) {
 constexpr float fuelDepth = 16.f;
 constexpr float chargeDepth = 18.f;
 
-void canopy() {
+void bayNumber(int number, float x, float z) {
+    constexpr unsigned digits[] = {0, 0x06, 0x5b, 0x4f, 0x66, 0x6d, 0x7d};
+    struct Segment { float x, y, w, h; };
+    constexpr Segment segments[] = {
+        {0,.15f,.14f,.03f},{.08f,.075f,.03f,.13f},{.08f,-.075f,.03f,.13f},
+        {0,-.15f,.14f,.03f},{-.08f,-.075f,.03f,.13f},{-.08f,.075f,.03f,.13f},
+        {0,0,.14f,.03f}
+    };
+    block(x, 2.45f, z, .40f, .52f, .095f, ink);
+    for (unsigned i = 0; i < 7; ++i) {
+        const auto& segment = segments[i];
+        if (digits[number] & (1u << i))
+            block(x + segment.x, 2.45f + segment.y, z + .057f,
+                  segment.w, segment.h, .015f, {1, .83f, .46f});
+    }
+}
+
+void bollard(float x, float z) {
+    glPushMatrix();
+    glTranslatef(x, .22f, z);
+    color(ink);
+    shapes::cylinder(.102f, .72f, 12);
+    glTranslatef(0, .48f, 0);
+    color(amber);
+    shapes::cylinder(.106f, .145f, 12);
+    glTranslatef(0, .24f, 0);
+    color(ink);
+    shapes::sphere(.102f, 12, 6);
+    glPopMatrix();
+}
+
+void canopy(Context& ctx) {
+    int bay = 1;
     glPushMatrix();  // station -> canopy
     glTranslatef(-15, 0, fuelDepth);
     for (float x : {-9.f, 0.f, 9.f}) {
-        block(x, .11f, 0, 1.95f, .22f, 16, concrete);
+        block(x, .11f, 0, 1.95f, .22f, 16, white);
+        block(x, .205f, 0, 1.72f, .05f, 15.62f, concrete);
+        for (float end : {-7.8f, 7.8f})
+            block(x, .228f, end, 1.65f, .012f, .20f, amber);
         const float height = 5.3f + std::abs(x) * .194f;
         for (float z : {-6.f, 6.f})
             block(x, height / 2, z, .48f, height, .60f, ink);
-        for (float z : {-3.6f, 3.6f}) pump(x, z);
+        for (float z : {-3.6f, 3.6f}) {
+            pump(x, z);
+            bayNumber(bay++, x, z + .31f);
+            for (float offset : {-.82f, .82f}) {
+                const float guardZ = z + 1.10f;
+                bollard(x + offset, guardZ);
+                const float centerX = x + offset - 15;
+                ctx.addCollider({centerX - .11f, .22f, guardZ + fuelDepth - .11f},
+                                {centerX + .11f, 1.04f, guardZ + fuelDepth + .11f});
+            }
+        }
     }
 
     glPushMatrix();  // canopy -> roof valley
@@ -168,8 +213,8 @@ void canopy() {
             for (float z : {-5.6f, 5.6f}) {
                 glPushMatrix();  // folded wing -> fixture
                 glTranslatef(wing * x, 0, z);
-                block(0, -.10f, 0, 1.50f, .20f, .52f, ink);
-                block(0, -.22f, 0, 1.34f, .06f, .37f, white);
+                block(0, -.10f, 0, 1.8f, .20f, .28f, ink);
+                drawing::luminousPanel(0, -.22f, 0, 1.67f, .055f, .17f, {1, .88f, .67f});
                 glPopMatrix();
             }
         }
@@ -194,6 +239,8 @@ void chargingShelter() {
         block(x, 0, 0, .18f, .30f, 10.1f, teal);
     for (int i = -5; i <= 5; ++i)
         block(i * 2.45f, -.21f, 0, .16f, .22f, 9.9f, white);
+    for (float x : {-9.8f, 0.f, 9.8f})
+        drawing::luminousPanel(x, -.26f, 1.2f, 4.f, .045f, .115f, {.78f, .98f, .94f});
     glPopMatrix();
     for (int i = 0; i < 5; ++i) {
         const float x = 6.f + i * 5.f;
@@ -377,7 +424,7 @@ public:
         scenery_ = glGenLists(1);
         glNewList(scenery_, GL_COMPILE);
         terrain(ctx);
-        canopy();
+        canopy(ctx);
         chargingShelter();
         buildServiceBuilding(ctx);
         barrier(11, 0, 61);

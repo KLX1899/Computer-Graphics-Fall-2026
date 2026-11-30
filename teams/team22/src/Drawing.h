@@ -25,4 +25,11 @@ inline void paving(float x, float y, float z, float w, float d, Color c) {
     citylab::shapes::plane(w, d);
     glPopMatrix();
 }
+inline void luminousPanel(float x, float y, float z, float w, float h, float d, Color c) {
+    glPushAttrib(GL_ENABLE_BIT | GL_CURRENT_BIT);
+    glDisable(GL_LIGHTING);
+    block(x, y, z, w, h, d, c);
+    glPopAttrib();
+}
+
 }
