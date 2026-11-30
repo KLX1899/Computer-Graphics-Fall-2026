@@ -138,29 +138,35 @@ void canopy() {
     glTranslatef(-15, 0, 0);
     for (float x : {-9.f, 0.f, 9.f}) {
         block(x, .11f, 0, 1.95f, .22f, 16, concrete);
+        const float height = 5.3f + std::abs(x) * .194f;
         for (float z : {-6.f, 6.f})
-            block(x, 2.65f, z, .48f, 5.3f, .60f, ink);
+            block(x, height / 2, z, .48f, height, .60f, ink);
         for (float z : {-3.6f, 3.6f}) pump(x, z);
     }
 
-    glPushMatrix();  // canopy -> roof
+    glPushMatrix();  // canopy -> roof valley
     glTranslatef(0, 5.3f, 0);
-    block(0, .16f, 0, 27, .32f, 19, white);
-    for (float z : {-9.48f, 9.48f}) {
-        block(0, .25f, z, 27, .50f, .16f, ink);
-        block(0, .43f, z, 27, .12f, .19f, teal);
-    }
-    for (float x : {-13.42f, 13.42f})
-        block(x, .25f, 0, .16f, .50f, 19, ink);
+    block(0, .17f, 0, .32f, .34f, 19, white);
+    for (float wing : {-1.f, 1.f}) {
+        glPushMatrix();  // roof valley -> folded wing
+        glRotatef(wing * 11.f, 0, 0, 1);
+        block(wing * 7, .20f, 0, 14, .40f, 19, white);
+        for (float z : {-9.48f, 9.48f})
+            block(wing * 7, .18f, z, 14, .28f, .16f, amber);
+        block(wing * 13.95f, .18f, 0, .14f, .28f, 19, amber);
+        for (float z : {-8.f, -5.3f, -2.7f, 0.f, 2.7f, 5.3f, 8.f})
+            block(wing * 7, -.12f, z, 13.8f, .25f, .19f, white);
 
-    for (float x : {-11.f, -7.f, -3.f, 3.f, 7.f, 11.f}) {
-        for (float z : {-5.6f, 5.6f}) {
-            glPushMatrix();  // roof -> fixture
-            glTranslatef(x, 0, z);
-            block(0, -.10f, 0, 1.50f, .20f, .52f, ink);
-            block(0, -.22f, 0, 1.34f, .06f, .37f, white);
-            glPopMatrix();
+        for (float x : {3.f, 7.f, 11.f}) {
+            for (float z : {-5.6f, 5.6f}) {
+                glPushMatrix();  // folded wing -> fixture
+                glTranslatef(wing * x, 0, z);
+                block(0, -.10f, 0, 1.50f, .20f, .52f, ink);
+                block(0, -.22f, 0, 1.34f, .06f, .37f, white);
+                glPopMatrix();
+            }
         }
+        glPopMatrix();
     }
     glPopMatrix();
     glPopMatrix();
@@ -303,7 +309,7 @@ public:
         ctx.addCollider({-23, 0, -40.5f}, {-1, 8.42f, -29.5f});
         for (float x : {-24.f, -15.f, -6.f}) {
             for (float z : {-6.f, 6.f})
-                ctx.addCollider({x - .24f, 0, z - .30f}, {x + .24f, 5.3f, z + .30f});
+                ctx.addCollider({x - .24f, 0, z - .30f}, {x + .24f, 5.3f + std::abs(x + 15) * .194f, z + .30f});
             for (float z : {-3.6f, 3.6f})
                 ctx.addCollider({x - .53f, 0, z - .40f}, {x + .62f, 2, z + .40f});
         }
