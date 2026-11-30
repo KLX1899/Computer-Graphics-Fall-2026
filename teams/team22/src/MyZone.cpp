@@ -250,21 +250,35 @@ void terrain(const PlotInfo& plot) {
     const float halfDepth = plot.depth / 2;
     paving(0, .009f, 0, plot.width, plot.depth, grass);
     paving(0, .016f, 0, plot.width - 12, plot.depth - 16, asphalt);
-    paving(0, .017f, halfDepth - 5, plot.gateWidth - .2f, 10, asphalt);
+    // Keep the entire gate clear and flare into the forecourt before the
+    // pedestrian spine begins. The city owns the sidewalk beyond the gate.
+    const float throat = plot.gateWidth / 2;
+    const float flare = throat + 7;
+    const std::array<glm::vec2, 4> driveway{{
+        {-throat, halfDepth}, {-flare, halfDepth - 11},
+        {flare, halfDepth - 11}, {throat, halfDepth}
+    }};
+    color(asphalt);
+    prism(driveway, .015f, .018f);
     paving(-15, .022f, 0, 27.5f, 17, {.47f, .50f, .51f});
     paving(-12, .022f, -28, 23, 3.2f, concrete);
     paving(0, .022f, -26.4f, 46, 1.5f, concrete);
     paving(0, .023f, -.75f, 2, 51.5f, concrete);
-    paving(0, .023f, halfDepth / 2 + 12.5f, 2, halfDepth - 25, concrete);
+
+    // A dashed centerline marks the gate lanes. Further in, the forecourt is open
+    // across its width so an arriving vehicle can turn towards either bay.
+    for (float distance : {1.6f, 4.5f, 7.4f})
+        paving(0, .024f, halfDepth - distance, .11f, 1.35f, white);
+    arrow(throat / 2, halfDepth - 5, 0);
+    arrow(-throat / 2, halfDepth - 5, 180);
+    arrow(-11, halfDepth - 15, 90);
+    arrow(11, halfDepth - 15, -90);
 
     for (float x : {-27.f, -20.f, -10.f, 8.f, 18.f, 28.f})
         paving(x, .030f, 18, 3.1f, 8, {.26f, .31f, .34f});
     for (int i = -4; i <= 4; ++i)
-        paving(i * .49f, .031f, 24.7f, .23f, 3.2f, white);
-    for (float z : {45.f, 40.f, 28.f, 18.f})
-        paving(4.7f, .031f, z, .12f, 2.2f, white);
+        paving(i * .49f, .031f, 27, .23f, 4, white);
     for (float x : {-25.f, -15.f, -5.f}) arrow(x, 13, 0);
-    arrow(3, 43, 0);
     arrow(3, 20, 0);
     arrow(15, -8, 90);
     arrow(30, 2, 180);
