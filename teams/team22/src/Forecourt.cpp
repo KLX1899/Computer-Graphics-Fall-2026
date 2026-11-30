@@ -40,9 +40,30 @@ void terracePlanter(citylab::Context& ctx, float x, float z) {
         glPopMatrix();
     }
 }
+void cafeDirectory(citylab::Context& ctx) {
+    constexpr float x = 7.1f, z = -18.68f;
+    block(x, .12f, z, .47f, .24f, .38f, ivory);
+    block(x, .84f, z, .11f, 1.53f, .12f, steel);
+    block(x, 1.38f, z, 1.23f, .41f, .13f, mint);
+    ctx.addCollider({x - .24f, 0, z - .19f}, {x + .24f, 1.59f, z + .19f});
+
+    block(x + .24f, 1.36f, z + .074f, .24f, .14f, .028f, ivory);
+    block(x + .368f, 1.37f, z + .074f, .079f, .024f, .028f, ivory);
+    block(x + .400f, 1.34f, z + .074f, .027f, .075f, .028f, ivory);
+    block(x + .24f, 1.25f, z + .074f, .36f, .023f, .028f, ivory);
+    block(x - .18f, 1.37f, z + .074f, .37f, .038f, .028f, ivory);
+    for (float direction : {-1.f, 1.f}) {
+        glPushMatrix();
+        glTranslatef(x - .36f, 1.37f + direction * .045f, z + .074f);
+        glRotatef(direction * 34.f, 0, 0, 1);
+        block(0, 0, 0, .15f, .035f, .029f, ivory);
+        glPopMatrix();
+    }
+}
 }  // namespace
 
 void buildWaitingTerrace(citylab::Context& ctx) {
+    cafeDirectory(ctx);
     // The branch meets the shop approach on the north side of the stall row.
     paving(6.7f, .028f, deckZ, 10.1f, 2.65f, {.77f, .74f, .65f});
     for (int i = 0; i < 7; ++i)
