@@ -1,6 +1,7 @@
 // Static geometry for SV-4. All coordinates are in plot-local metres.
 #include "Drawing.h"
 #include "Forecourt.h"
+#include "FuelServices.h"
 #include "PersianSign.h"
 #include "ServiceBuilding.h"
 
@@ -462,6 +463,7 @@ public:
         glNewList(scenery_, GL_COMPILE);
         terrain(ctx);
         canopy(ctx);
+        buildStaffFacilities(ctx);
         chargingShelter();
         buildParkedEv(ctx, 21.f, chargeDepth - 17.65f);
         buildWaitingTerrace(ctx);
