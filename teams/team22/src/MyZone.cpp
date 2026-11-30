@@ -352,17 +352,33 @@ void terrain(Context& ctx) {
     }};
     color(asphalt);
     prism(driveway, .015f, .018f);
-    paving(-15, .022f, fuelDepth, 27.5f, 17, {.47f, .50f, .51f});
-    paving(0, .022f, -27.85f, 22.8f, 3.5f, concrete);
-    paving(0, .022f, -26.4f, 46, 1.5f, concrete);
-    paving(0, .023f, -.75f, 3.2f, 51.5f, concrete);
-    for (int i = -10; i <= 10; ++i)
-        paving(0, .024f, i * 2.4f, 3.2f, .032f, {.50f, .55f, .55f});
+    // Brushed concrete at the pumps, sandstone at the building, and asphalt
+    // reserved for moving vehicles. Narrow joints keep the scale legible.
+    paving(-15, .022f, fuelDepth, 28.1f, 18.4f, {.60f, .61f, .58f});
+    for (int i = -4; i <= 4; ++i)
+        paving(-15, .024f, fuelDepth + i * 2.15f, 28.0f, .030f, {.43f, .45f, .43f});
+    for (float x : {-28.8f, -1.2f})
+        paving(x, .025f, fuelDepth, .14f, 18.2f, {.95f, .77f, .36f});
+    for (float x : {-29.f, -.9f})
+        paving(x, .020f, fuelDepth, .72f, 18.4f, {.33f, .36f, .36f});
+
+    paving(0, .022f, -27.85f, 22.8f, 3.5f, {.75f, .72f, .65f});
+    for (int i = -5; i <= 5; ++i)
+        paving(i * 2.f, .024f, -27.85f, .027f, 3.48f, {.52f, .51f, .48f});
+    paving(0, .021f, -26.4f, 46, 1.5f, concrete);
+    paving(0, .022f, -.75f, 3.46f, 51.5f, {.44f, .47f, .45f});
+    for (int row = 0; row < 23; ++row) {
+        const float z = 23.8f - row * 2.2f;
+        const Color tile = row % 3 == 1 ? Color{.79f, .76f, .68f} : Color{.83f, .80f, .72f};
+        for (float x : {-1.05f, 1.05f})
+            paving(x, .027f, z, 1.29f, 2.165f, tile);
+        paving(0, .027f, z, .77f, 2.165f, {.90f, .86f, .77f});
+    }
 
     for (float side : {-1.f, 1.f}) {
         planter(side * 7.6f, halfDepth - 2.7f, 2.6f, 2.6f);
         planter(side * 11.9f, halfDepth - 2.5f, 3.2f, 2.f);
-        for (float z : {-20.f, -11.f, 7.f, 18.f})
+        for (float z : {-23.f, -11.f, 7.f, 18.f})
             planter(side * 2.45f, z, 1.44f, 4.f);
     }
 
