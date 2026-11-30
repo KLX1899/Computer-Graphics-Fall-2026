@@ -173,11 +173,21 @@ void canopy() {
 }
 
 void chargingShelter() {
+    glPushMatrix();
+    glTranslatef(0, 0, 9);
     block(16, .08f, -24, 27, .16f, 2.8f, concrete);
     for (float x : {3.5f, 13.5f, 23.5f, 28.5f})
         block(x, 1.95f, -25, .26f, 3.9f, .32f, ink);
-    block(16, 3.88f, -22.5f, 27, .30f, 6.4f, white);
-    block(16, 3.88f, -19.3f, 27, .36f, .14f, teal);
+    glPushMatrix();
+    glTranslatef(16, 4.12f, -20.6f);
+    glRotatef(-5, 1, 0, 0);
+    block(0, 0, 0, 27, .29f, 10.1f, white);
+    block(0, 0, 5.04f, 27, .30f, .16f, teal);
+    for (float x : {-13.4f, 13.4f})
+        block(x, 0, 0, .18f, .30f, 10.1f, teal);
+    for (int i = -5; i <= 5; ++i)
+        block(i * 2.45f, -.21f, 0, .16f, .22f, 9.9f, white);
+    glPopMatrix();
     for (int i = 0; i < 5; ++i) {
         const float x = 6.f + i * 5.f;
         charger(x);
@@ -187,6 +197,7 @@ void chargingShelter() {
         paving(x, .033f, -15.0f, .28f, 1.55f, white);
         paving(x, .034f, -15.0f, .82f, .23f, white);
     }
+    glPopMatrix();
 }
 
 void serviceBuilding() {
@@ -312,7 +323,9 @@ public:
                 ctx.addCollider({x - .53f, 0, z - .40f}, {x + .62f, 2, z + .40f});
         }
         for (float x : {6.f, 11.f, 16.f, 21.f, 26.f})
-            ctx.addCollider({x - .39f, 0, -24.1f}, {x + .50f, 1.8f, -23.5f});
+            ctx.addCollider({x - .39f, 0, -15.1f}, {x + .50f, 1.8f, -14.5f});
+        for (float x : {3.5f, 13.5f, 23.5f, 28.5f})
+            ctx.addCollider({x - .13f, 0, -16.16f}, {x + .13f, 3.9f, -15.84f});
         ctx.addCollider({-10.8f, 0, 41.15f}, {-7.2f, 6.68f, 42.85f});
 
         scenery_ = glGenLists(1);
