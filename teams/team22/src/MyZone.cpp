@@ -1,5 +1,6 @@
 // Static geometry for SV-4. All coordinates are in plot-local metres.
-#include <citylab/CityLab.h>
+#include "Drawing.h"
+#include "ServiceBuilding.h"
 
 #include <array>
 #include <cmath>
@@ -8,7 +9,10 @@ namespace team22 {
 namespace {
 using namespace citylab;
 
-using Color = glm::vec3;
+using drawing::block;
+using drawing::color;
+using drawing::paving;
+using drawing::Color;
 const Color asphalt{.21f, .25f, .29f};
 const Color concrete{.67f, .71f, .72f};
 const Color white{.94f, .96f, .94f};
@@ -17,27 +21,6 @@ const Color glass{.25f, .53f, .62f};
 const Color teal{.04f, .65f, .59f};
 const Color amber{1.f, .61f, .17f};
 const Color grass{.32f, .49f, .29f};
-
-void color(Color c) {
-    glColor3f(c.r, c.g, c.b);
-}
-
-void block(float x, float y, float z, float w, float h, float d, Color c) {
-    glPushMatrix();
-    glTranslatef(x, y, z);
-    glScalef(w, h, d);
-    color(c);
-    shapes::box(1, 1, 1);
-    glPopMatrix();
-}
-
-void paving(float x, float y, float z, float w, float d, Color c) {
-    glPushMatrix();
-    glTranslatef(x, y, z);
-    color(c);
-    shapes::plane(w, d);
-    glPopMatrix();
-}
 
 void vertex(glm::vec3 v) {
     glVertex3f(v.x, v.y, v.z);
@@ -204,23 +187,6 @@ void chargingShelter() {
     glPopMatrix();
 }
 
-void serviceBuilding() {
-    block(0, .13f, -35, 22.8f, .26f, 11.6f, concrete);
-    block(0, 4.12f, -35, 22, 8.0f, 10.8f, white);
-    block(0, 8.18f, -35, 22.6f, .34f, 11.3f, white);
-    block(0, 3.67f, -29.45f, 22.3f, .27f, .55f, amber);
-    block(0, 5.85f, -29.55f, 19.8f, 2.45f, .20f, ink);
-    block(0, 1.74f, -29.52f, 19.8f, 3.0f, .18f, ink);
-    for (float x : {-8.6f, -5.75f, -2.9f, 0.f, 2.9f, 5.75f, 8.6f})
-        block(x, 5.85f, -29.41f, 2.65f, 2.14f, .10f, glass);
-    for (float x : {-8.1f, -5.35f, 5.35f, 8.1f})
-        block(x, 1.74f, -29.39f, 2.55f, 2.71f, .10f, glass);
-    for (float x : {-1.17f, 1.17f}) {
-        block(x, 1.39f, -29.36f, 2.18f, 2.65f, .12f, glass);
-        block(x * .36f, 1.22f, -29.26f, .33f, .07f, .10f, white);
-    }
-}
-
 // Stations stand on either side of the optional service lane.
 // The arm is centered at x=0 in its own frame, with the hinge at x=-2.4.
 void barrier(float x, float yaw, float angle) {
@@ -342,7 +308,6 @@ void terrain(const PlotInfo& plot) {
 class FuelStation : public citylab::Zone {
 public:
     void init(citylab::Context& ctx) override {
-        ctx.addCollider({-11, 0, -40.4f}, {11, 8.35f, -29.3f});
         for (float x : {-24.f, -15.f, -6.f}) {
             for (float z : {-6.f, 6.f})
                 ctx.addCollider({x - .24f, 0, z + fuelDepth - .30f}, {x + .24f, 5.3f + std::abs(x + 15) * .194f, z + fuelDepth + .30f});
@@ -360,7 +325,7 @@ public:
         terrain(ctx.plot());
         canopy();
         chargingShelter();
-        serviceBuilding();
+        buildServiceBuilding(ctx);
         barrier(11, 0, 61);
         barrier(21, 180, 51);
         sign();
@@ -369,6 +334,7 @@ public:
 
     void draw(const citylab::Context&) const override {
         glCallList(scenery_);
+        drawServiceGlazing();
     }
 
 private:
