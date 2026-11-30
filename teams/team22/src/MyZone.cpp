@@ -111,6 +111,7 @@ void pump(float x, float z) {
     prism(cabinet, 0, 1);
     glPopMatrix();
     for (float side : {-1.f, 1.f}) {
+        block(0, .54f, side * .399f, .76f, .72f, .035f, amber);
         block(0, 1.26f, side * .399f, .73f, .48f, .03f, ink);
         block(0, 1.34f, side * .421f, .44f, .16f, .014f, teal);
     }
@@ -124,11 +125,12 @@ void charger(float x) {
     glTranslatef(x, .14f, -23.8f);
     glPushMatrix();
     glScalef(.78f, 1.62f, .56f);
-    color(teal);
+    color(white);
     prism(cabinet, 0, 1);
     glPopMatrix();
-    block(0, 1.22f, .29f, .48f, .34f, .04f, ink);
-    block(0, 1.29f, .32f, .28f, .11f, .02f, white);
+    block(0, .83f, .287f, .51f, 1.46f, .032f, teal);
+    block(0, 1.22f, .312f, .42f, .34f, .04f, ink);
+    block(0, 1.29f, .342f, .28f, .11f, .02f, white);
     block(.43f, .91f, .13f, .14f, .29f, .14f, ink);
     glPopMatrix();
 }
