@@ -37,8 +37,7 @@ void prism(const std::array<glm::vec2, N>& outline, float bottom, float top) {
 
     glBegin(GL_POLYGON);
     glNormal3f(0, -1, 0);
-    for (auto i = outline.rbegin(); i != outline.rend(); ++i)
-        vertex({i->x, bottom, i->y});
+    for (auto p : outline) vertex({p.x, bottom, p.y});
     glEnd();
 
     glBegin(GL_QUADS);
@@ -47,10 +46,10 @@ void prism(const std::array<glm::vec2, N>& outline, float bottom, float top) {
         const auto b = outline[(i + 1) % N];
         const auto n = glm::normalize(glm::vec2{b.y - a.y, a.x - b.x});
         glNormal3f(n.x, 0, n.y);
-        vertex({a.x, bottom, a.y});
         vertex({b.x, bottom, b.y});
-        vertex({b.x, top, b.y});
+        vertex({a.x, bottom, a.y});
         vertex({a.x, top, a.y});
+        vertex({b.x, top, b.y});
     }
     glEnd();
 }
@@ -84,6 +83,23 @@ void arrow(float x, float z, float heading) {
     glPopMatrix();
 }
 
+void hangingHose(float x, float y, float z, float stretch) {
+    constexpr std::array<glm::vec2, 8> path{{
+        {0, 0}, {.18f, -.26f}, {.27f, -.59f}, {.21f, -.88f},
+        {.08f, -1.03f}, {-.07f, -.96f}, {-.13f, -.64f}, {-.08f, -.32f}
+    }};
+    color(ink);
+    for (std::size_t i = 1; i < path.size(); ++i) {
+        const auto start = path[i - 1] * stretch;
+        const auto delta = path[i] * stretch - start;
+        glPushMatrix();
+        glTranslatef(x + start.x, y + start.y, z);
+        glRotatef(glm::degrees(std::atan2(-delta.x, delta.y)), 0, 0, 1);
+        shapes::cylinder(.033f, glm::length(delta) + .022f, 7, false);
+        glPopMatrix();
+    }
+}
+
 void pump(float x, float z) {
     glPushMatrix();
     glTranslatef(x, .20f, z);
@@ -99,6 +115,7 @@ void pump(float x, float z) {
     }
     block(0, 1.78f, 0, .89f, .12f, .71f, amber);
     block(.53f, .98f, 0, .16f, .33f, .16f, ink);
+    hangingHose(.63f, 1.48f, .12f, 1.05f);
     glPopMatrix();
 }
 
@@ -114,6 +131,7 @@ void charger(float x) {
     block(0, 1.22f, .312f, .42f, .34f, .04f, ink);
     block(0, 1.29f, .342f, .28f, .11f, .02f, white);
     block(.43f, .91f, .13f, .14f, .29f, .14f, ink);
+    hangingHose(.48f, 1.36f, .16f, .94f);
     glPopMatrix();
 }
 
