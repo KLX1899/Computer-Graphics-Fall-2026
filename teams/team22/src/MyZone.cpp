@@ -464,6 +464,7 @@ public:
         terrain(ctx);
         canopy(ctx);
         buildStaffFacilities(ctx);
+        buildTankerBay(ctx);
         chargingShelter();
         buildParkedEv(ctx, 21.f, chargeDepth - 17.65f);
         buildWaitingTerrace(ctx);

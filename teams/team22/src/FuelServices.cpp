@@ -96,4 +96,48 @@ void buildStaffFacilities(citylab::Context& ctx) {
     block(-7.75f, 2.035f, 22.84f, 1.24f, .24f, .09f, jade);
     persianSign(Notice::staff, -7.75f, 2.034f, 22.891f, 1.11f, .15f, ivory);
 }
+void buildTankerBay(citylab::Context& ctx) {
+    constexpr float x = -27.65f, z = -17.5f;
+    paving(x, .024f, z, 7.15f, 18.5f, {.42f, .43f, .42f});
+    for (float side : {-1.f, 1.f}) {
+        paving(x + side * 3.50f, .027f, z, .13f, 18.5f, amber);
+        for (int i = 0; i < 10; ++i) {
+            glPushMatrix();
+            glTranslatef(x + side * 3.05f, .031f, z - 7.85f + i * 1.64f);
+            glRotatef(side * 32.f, 0, 1, 0);
+            paving(0, 0, 0, .135f, .91f, amber);
+            glPopMatrix();
+        }
+    }
+    paving(x, .029f, z - 9.18f, 7.1f, .14f, amber);
+
+    // Low access island and capped, color-coded delivery covers.
+    block(-22.8f, .09f, -21.05f, 2.55f, .18f, 5.65f, ivory);
+    for (int i = 0; i < 3; ++i) {
+        glPushMatrix();
+        glTranslatef(-22.78f, .18f, -22.60f + i * 1.42f);
+        color(steel);
+        citylab::shapes::cylinder(.40f, .040f, 12);
+        glTranslatef(0, .043f, 0);
+        color(i == 2 ? jade : amber);
+        citylab::shapes::disk(.25f, 12);
+        glPopMatrix();
+    }
+    for (float stopZ : {-23.85f, -18.35f}) {
+        block(-21.78f, .52f, stopZ, .13f, .80f, .13f, steel);
+        block(-21.78f, .70f, stopZ, .15f, .17f, .15f, amber);
+        ctx.addCollider({-21.86f, .18f, stopZ - .075f}, {-21.70f, .92f, stopZ + .075f});
+    }
+
+    constexpr float signX = -33.15f, signZ = -11.15f;
+    for (float side : {-1.f, 1.f}) {
+        block(signX + side * 1.32f, 1.19f, signZ, .11f, 2.20f, .125f, steel);
+        ctx.addCollider({signX + side * 1.32f - .06f, 0, signZ - .07f},
+                        {signX + side * 1.32f + .06f, 2.30f, signZ + .07f});
+    }
+    block(signX, 2.14f, signZ, 3.39f, .92f, .14f, steel);
+    block(signX, 2.17f, signZ + .077f, 3.22f, .78f, .017f, amber);
+    persianSign(Notice::tanker, signX, 2.31f, signZ + .089f, 3.02f, .235f, steel);
+    persianSign(Notice::noParking, signX, 1.995f, signZ + .089f, 2.94f, .205f, steel);
+}
 }
