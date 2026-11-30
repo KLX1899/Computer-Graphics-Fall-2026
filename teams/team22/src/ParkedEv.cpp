@@ -64,14 +64,14 @@ void bodywork() {
           {last.width,last.top,last.z},{-last.width,last.top,last.z},paint);
 
     // Glasshouse tapers in from the body. The windshields are separate planes.
-    panel({.74f,.85f,-1.13f},{-.74f,.85f,-1.13f},
+    panel({.74f,.816f,-1.13f},{-.74f,.816f,-1.13f},
           {-.61f,1.43f,-.58f},{.61f,1.43f,-.58f},glazing);
-    panel({-.73f,.85f,1.46f},{.73f,.85f,1.46f},
+    panel({-.73f,.820f,1.46f},{.73f,.820f,1.46f},
           {.59f,1.43f,.83f},{-.59f,1.43f,.83f},glazing);
-    panel({.74f,.85f,-1.13f},{.61f,1.43f,-.58f},
-          {.59f,1.43f,.83f},{.73f,.85f,1.46f},glazing);
-    panel({-.73f,.85f,1.46f},{-.59f,1.43f,.83f},
-          {-.61f,1.43f,-.58f},{-.74f,.85f,-1.13f},glazing);
+    panel({.74f,.816f,-1.13f},{.61f,1.43f,-.58f},
+          {.59f,1.43f,.83f},{.73f,.820f,1.46f},glazing);
+    panel({-.73f,.820f,1.46f},{-.59f,1.43f,.83f},
+          {-.61f,1.43f,-.58f},{-.74f,.816f,-1.13f},glazing);
     panel({-.61f,1.43f,-.58f},{-.59f,1.43f,.83f},
           {.59f,1.43f,.83f},{.61f,1.43f,-.58f},belt);
     for (float side : {-1.f,1.f}) {

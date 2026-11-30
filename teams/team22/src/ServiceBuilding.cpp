@@ -56,13 +56,14 @@ void stockedProduct(float x, float y, float z, float height, Color brand, int st
     glPushMatrix();
     glTranslatef(x, y, z);
     drawing::color(brand);
-    citylab::shapes::cylinder(radius, height, 8);
+    citylab::shapes::cylinder(radius, height, 6, false);
     glTranslatef(0, height * .38f, 0);
     drawing::color(porcelain);
-    citylab::shapes::cylinder(radius + .003f, .045f, 8, false);
+    citylab::shapes::cylinder(radius + .003f, .045f, 6, false);
     glTranslatef(0, height * .62f, 0);
     drawing::color(style == 0 ? frame : brand);
-    citylab::shapes::cylinder(style == 0 ? radius : .047f, style == 0 ? .016f : .044f, 8);
+    citylab::shapes::disk(radius, 6);
+    if (style == 2) citylab::shapes::cylinder(.047f, .044f, 6);
     glPopMatrix();
 }
 

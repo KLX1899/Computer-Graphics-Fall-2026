@@ -166,7 +166,7 @@ void bollard(float x, float z) {
     shapes::cylinder(.106f, .145f, 12);
     glTranslatef(0, .24f, 0);
     color(ink);
-    shapes::sphere(.102f, 12, 6);
+    shapes::cylinder(.103f, .065f, 10);
     glPopMatrix();
 }
 
