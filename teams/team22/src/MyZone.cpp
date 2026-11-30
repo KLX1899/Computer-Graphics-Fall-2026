@@ -225,9 +225,12 @@ void barrier(float x, float yaw, float angle) {
     glPopMatrix();
 }
 
+constexpr float signX = -11.9f;
+constexpr float signZ = 44.8f;
+
 void sign() {
     glPushMatrix();
-    glTranslatef(-8.6f, 0, 44);
+    glTranslatef(signX, 0, signZ);
     block(0, .22f, 0, 2.8f, .44f, 1.65f, concrete);
     block(0, 4.12f, 0, 2.05f, 7.36f, .75f, ink);
 
@@ -311,6 +314,7 @@ void terrain(Context& ctx) {
 
     for (float side : {-1.f, 1.f}) {
         planter(side * 7.6f, halfDepth - 2.7f, 2.6f, 2.6f);
+        planter(side * 11.9f, halfDepth - 2.5f, 3.2f, 2.f);
         for (float z : {-20.f, -11.f, 7.f, 18.f})
             planter(side * 2.45f, z, 1.44f, 4.f);
     }
@@ -367,7 +371,8 @@ public:
             ctx.addCollider({x - .39f, 0, chargeDepth - 24.1f}, {x + .50f, 1.8f, chargeDepth - 23.5f});
         for (float x : {3.5f, 13.5f, 23.5f, 28.5f})
             ctx.addCollider({x - .13f, 0, chargeDepth - 25.16f}, {x + .13f, 3.9f, chargeDepth - 24.84f});
-        ctx.addCollider({-9.63f, 0, 43.62f}, {-7.57f, 7.8f, 44.38f});
+        ctx.addCollider({signX - 1.025f, 0, signZ - .375f},
+                        {signX + 1.025f, 7.8f, signZ + .375f});
 
         scenery_ = glGenLists(1);
         glNewList(scenery_, GL_COMPILE);
