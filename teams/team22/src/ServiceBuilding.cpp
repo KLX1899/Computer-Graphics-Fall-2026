@@ -75,6 +75,47 @@ void lampBar(float x, float y, float z, float length) {
     glPopAttrib();
 }
 
+void wallLetter(float x, float y, float z, const char* const (&rows)[5]) {
+    constexpr float pixel = .073f;
+    glBegin(GL_QUADS);
+    glNormal3f(0, 0, 1);
+    for (int row = 0; row < 5; ++row) {
+        for (int col = 0; col < 5; ++col) {
+            if (rows[row][col] != '#') continue;
+            const float dx = x + col * pixel;
+            const float dy = y + (4 - row) * pixel;
+            glVertex3f(dx, dy, z);
+            glVertex3f(dx + pixel, dy, z);
+            glVertex3f(dx + pixel, dy + pixel, z);
+            glVertex3f(dx, dy + pixel, z);
+        }
+    }
+    glEnd();
+}
+
+void serviceSign(float x, float y, const char* word) {
+    constexpr const char* alphabet = "ACEFKMRT";
+    constexpr const char* letters[][5] = {
+        {".###.", "#...#", "#####", "#...#", "#...#"},
+        {".####", "#....", "#....", "#....", ".####"},
+        {"#####", "#....", "####.", "#....", "#####"},
+        {"#####", "#....", "####.", "#....", "#...."},
+        {"#...#", "#..#.", "###..", "#..#.", "#...#"},
+        {"#...#", "##.##", "#.#.#", "#...#", "#...#"},
+        {"####.", "#...#", "####.", "#..#.", "#...#"},
+        {"#####", "..#..", "..#..", "..#..", "..#.."}
+    };
+    drawing::color(porcelain);
+    for (; *word; ++word, x += .49f) {
+        for (int i = 0; alphabet[i]; ++i) {
+            if (alphabet[i] == *word) {
+                wallLetter(x, y, -39.998f, letters[i]);
+                break;
+            }
+        }
+    }
+}
+
 void retailGroundFloor(Context& ctx) {
     using drawing::paving;
     // The oak aisle takes visitors from the doorway straight to the counter.
@@ -97,6 +138,7 @@ void retailGroundFloor(Context& ctx) {
         block(x, 1.49f, -38.637f, .39f, .17f, .018f, jade);
     }
     block(0, 2.58f, -40.10f, 5.95f, .66f, .19f, jade);
+    serviceSign(-1.41f, 2.40f, "MARKET");
     for (int i = -8; i <= 8; ++i)
         block(i * .34f, 1.20f, -40.11f, .18f, 2.06f, .14f, darkOak);
 
@@ -165,6 +207,7 @@ void upstairsCafe(Context& ctx) {
     for (float x : {-8.6f, -8.24f, -7.88f, -7.52f})
         block(x, upper + 1.18f, -39.44f, .21f, .23f, .22f, porcelain);
     block(-4.35f, upper + 2.20f, -40.1f, 9.6f, .67f, .19f, jade);
+    serviceSign(-5.27f, upper + 2.02f, "CAFE");
 
     for (float x : {-7.25f, -3.25f, .75f, 4.75f}) {
         lampBar(x, 6.87f, -32.85f, 1.82f);
@@ -188,6 +231,8 @@ void buildServiceBuilding(Context& ctx) {
                         {windowCenter + 3.89f, 3.12f, facade + .09f});
         // The centre opening remains clear all the way to the floor.
         windowFrame(side * 5.86f, .20f, 3.05f, 7.60f);
+        block(side * 5.86f, 2.23f, paneZ, 7.60f, .054f, .10f, frame);
+        block(side * 4.65f, 1.65f, paneZ, .09f, 2.83f, .11f, frame);
     }
 
     solid(ctx, 0, 3.49f, facade, 19.6f, .78f, .30f, wall);
