@@ -5,13 +5,13 @@
     "members":  [
                     {
                         "name":  "رضا اسفندیاری",
-                        "student_id":  "",
+                        "student_id":  "40231060",
                         "github":  "RezaEsfandi"
                     },
                     {
                         "name":  "امیررضا صباغ",
-                        "student_id":  "",
-                        "github":  ""
+                        "student_id":  "40231063",
+                        "github":  "AmirrezaSabbagh"
                     }
                 ]
 }
