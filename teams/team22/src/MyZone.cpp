@@ -512,9 +512,9 @@ void sign() {
 }
 
 void planter(float x, float z, float width, float depth) {
-    block(x, .100f, z, width - .08f, .20f, depth - .08f, {.52f, .55f, .49f});
-    block(x, .205f, z, width, .05f, depth, {.77f, .76f, .65f});
-    paving(x, .233f, z, width - .14f, depth - .14f, {.26f, .20f, .133f});
+    block(x, .100f, z, width - .08f, .20f, depth - .08f, {.54f, .57f, .55f});
+    block(x, .205f, z, width, .05f, depth, {.84f, .84f, .79f});
+    paving(x, .233f, z, width - .14f, depth - .14f, {.19f, .15f, .10f});
     const unsigned theme = (width > 2.f ? 2u : 0u) + (x < 0.f ? 0u : 1u);
     drawMixedPlanting(x, .233f, z, width, depth, theme);
 }
