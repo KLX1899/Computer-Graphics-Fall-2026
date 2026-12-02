@@ -127,6 +127,7 @@ void roundShrub(glm::vec3 base, float radius, float height, unsigned variant) {
 }
 
 void drawMixedPlanting(float x, float y, float z, float w, float d, unsigned theme) {
+    if (w <= .25f || d <= .25f) return;
     glPushAttrib(GL_ENABLE_BIT | GL_CURRENT_BIT);
     glDisable(GL_CULL_FACE);
     paving(x, y + .003f, z, w - .25f, d - .23f, {.28f, .43f, .12f});
