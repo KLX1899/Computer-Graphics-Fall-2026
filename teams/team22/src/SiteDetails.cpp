@@ -106,48 +106,14 @@ void drawWaterTank(citylab::Context& ctx, float x, float z) {
 }
 
 namespace {
-// A closed dark core fills the silhouette beneath overlapping surface leaves.
+// A closed rounded crown follows the original topiary design.
 void roundShrub(glm::vec3 base, float radius, float height, unsigned variant) {
     glPushMatrix();
     glTranslatef(base.x, base.y + height * .47f, base.z);
-    glScalef(radius * .86f, height * .47f, radius * .86f);
-    color({.23f, .40f, .060f});
-    shapes::sphere(1, 8, 2);
+    glScalef(radius, height * .47f, radius);
+    color({.23f + .012f * (variant % 3), .40f, .12f});
+    shapes::sphere(1, 8, 4);
     glPopMatrix();
-
-    constexpr int counts[] = {9, 9, 7, 5, 2};
-    constexpr float latitudes[] = {-.74f, -.32f, .12f, .56f, 1.03f};
-    const auto emit = [](glm::vec3 p) { glVertex3f(p.x, p.y, p.z); };
-    glBegin(GL_TRIANGLES);
-    for (int row = 0; row < 5; ++row) {
-        const float latitude = latitudes[row];
-        for (int i = 0; i < counts[row]; ++i) {
-            const float angle = 6.2831853f * i / counts[row] + row * .41f + variant * .21f;
-            const glm::vec3 radial{std::cos(angle), 0, std::sin(angle)};
-            const glm::vec3 across{-radial.z, 0, radial.x};
-            const float leafLatitude = latitude + .06f * (i % 3 - 1);
-            const auto normal = radial * std::cos(leafLatitude)
-                + glm::vec3{0, std::sin(leafLatitude), 0};
-            const auto up = glm::cross(across, normal);
-            const auto center = base + radial * (radius * std::cos(leafLatitude))
-                + glm::vec3{0, height * (.47f + .48f * std::sin(leafLatitude)), 0};
-            const float size = radius * (.78f + .042f * ((i + row) % 3));
-            const auto root = center + up * (.28f * size) - normal * (.08f * size);
-            const auto left = center - across * (.32f * size);
-            const auto right = center + across * (.32f * size);
-            const auto tip = center - up * (.49f * size) + normal * (.05f * size);
-            const auto fold = center + normal * (.11f * size);
-            const Color shade{.18f + row * .047f + (i % 3) * .018f,
-                              .38f + row * .052f, .045f + row * .008f};
-            glNormal3f(normal.x, normal.y, normal.z);
-            color(shade);
-            emit(root); emit(left); emit(fold);
-            emit(root); emit(fold); emit(right);
-            color(shade * .90f);
-            emit(left); emit(tip); emit(right);
-        }
-    }
-    glEnd();
 }
 }
 
