@@ -130,7 +130,7 @@ void drawMixedPlanting(float x, float y, float z, float w, float d, unsigned the
     if (w <= .25f || d <= .25f) return;
     glPushAttrib(GL_ENABLE_BIT | GL_CURRENT_BIT);
     glDisable(GL_CULL_FACE);
-    paving(x, y + .003f, z, w - .25f, d - .23f, {.28f, .43f, .12f});
+    paving(x, y + .003f, z, w - .25f, d - .25f, {.32f, .49f, .29f});
     const auto layout = planting::makeLayout(w, d);
     for (int i = -1; i <= 1; ++i) {
         const float offset = i * layout.spacing;
