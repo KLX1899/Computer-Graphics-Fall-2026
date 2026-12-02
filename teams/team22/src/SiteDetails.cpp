@@ -1,5 +1,6 @@
 #include "SiteDetails.h"
 #include "Drawing.h"
+#include "PlantingLayout.h"
 
 #include <algorithm>
 #include <array>
@@ -129,15 +130,12 @@ void drawMixedPlanting(float x, float y, float z, float w, float d, unsigned the
     glPushAttrib(GL_ENABLE_BIT | GL_CURRENT_BIT);
     glDisable(GL_CULL_FACE);
     paving(x, y + .003f, z, w - .25f, d - .23f, {.28f, .43f, .12f});
-    const bool alongZ = d > w;
-    const float length = std::max(w, d) - .24f;
-    const float breadth = std::min(w, d) - .24f;
-    const float radius = std::min(length * .165f, breadth * .43f);
+    const auto layout = planting::makeLayout(w, d);
     for (int i = -1; i <= 1; ++i) {
-        const float offset = i * length * .291f;
-        const float size = radius * (i == 0 ? 1.f : .85f);
-        const glm::vec3 base{x + (alongZ ? 0 : offset), y,
-                             z + (alongZ ? offset : 0)};
+        const float offset = i * layout.spacing;
+        const float size = layout.radius * (i == 0 ? 1.f : .85f);
+        const glm::vec3 base{x + (layout.alongZ ? 0 : offset), y,
+                             z + (layout.alongZ ? offset : 0)};
         roundShrub(base, size, size * 1.77f, theme + i + 1);
     }
     glPopAttrib();
