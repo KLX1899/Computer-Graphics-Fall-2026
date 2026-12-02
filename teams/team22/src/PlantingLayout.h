@@ -11,6 +11,7 @@ struct Layout {
     float radius;
 };
 constexpr Layout makeLayout(float w, float d) {
+    if (w <= .25f || d <= .25f) return {false, 0.f, 0.f, 0.f, 0.f};
     constexpr float rimClearance = .12f;
     const float length = maxValue(w, d) - 2 * rimClearance;
     const float breadth = minValue(w, d) - 2 * rimClearance;
@@ -19,6 +20,7 @@ constexpr Layout makeLayout(float w, float d) {
                                   length * .5f - spacing);
     return {d > w, length, breadth, spacing, radius};
 }
+static_assert(makeLayout(.20f, 1.f).radius == 0.f, "Reject undersized beds");
 constexpr bool fits(const Layout& l) {
     return l.radius > 0.f && 2.f * l.radius < l.spacing
         && l.spacing + l.radius <= l.length * .5f
