@@ -112,7 +112,8 @@ void roundShrub(glm::vec3 base, float radius, float height, unsigned variant) {
     glTranslatef(base.x, base.y + height * .47f, base.z);
     glScalef(radius, height * .47f, radius);
     color({.23f + .012f * (variant % 3), .40f, .12f});
-    shapes::sphere(1, 8, 4);
+    constexpr int crownSlices = 12, crownStacks = 6;
+    shapes::sphere(1, crownSlices, crownStacks);
     glPopMatrix();
 }
 }
