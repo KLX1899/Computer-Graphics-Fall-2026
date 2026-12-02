@@ -114,7 +114,10 @@ void roundShrub(glm::vec3 base, float radius, float height, unsigned variant) {
     glPushMatrix();
     glTranslatef(base.x, base.y + height * .47f, base.z);
     glScalef(radius, height * .47f, radius);
-    color({.23f + .012f * (variant % 3), .40f, .12f});
+    constexpr std::array<Color, 3> foliage{{
+        {.23f, .43f, .19f}, {.30f, .50f, .22f}, {.35f, .54f, .23f}
+    }};
+    color(foliage[variant % foliage.size()]);
     constexpr int crownSlices = 12, crownStacks = 6;
     shapes::sphere(1, crownSlices, crownStacks);
     glPopMatrix();
