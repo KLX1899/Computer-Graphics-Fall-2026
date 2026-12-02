@@ -19,4 +19,7 @@ constexpr Layout makeLayout(float w, float d) {
                                   length * .5f - spacing);
     return {d > w, length, breadth, spacing, radius};
 }
+static_assert(makeLayout(1.14f, 2.65f).alongZ, "Walkway beds run along Z");
+static_assert(!makeLayout(2.25f, 1.12f).alongZ, "Entry beds run along X");
+static_assert(!makeLayout(1.75f, .72f).alongZ, "Terrace beds run along X");
 }
