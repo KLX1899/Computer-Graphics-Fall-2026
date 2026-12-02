@@ -11,8 +11,9 @@ struct Layout {
     float radius;
 };
 constexpr Layout makeLayout(float w, float d) {
-    const float length = maxValue(w, d) - .24f;
-    const float breadth = minValue(w, d) - .24f;
+    constexpr float rimClearance = .12f;
+    const float length = maxValue(w, d) - 2 * rimClearance;
+    const float breadth = minValue(w, d) - 2 * rimClearance;
     return {d > w, length, breadth, length * .291f,
             minValue(length * .165f, breadth * .43f)};
 }
