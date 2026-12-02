@@ -112,8 +112,8 @@ void roundShrub(glm::vec3 base, float radius, float height, unsigned variant) {
     glShadeModel(GL_SMOOTH);
     glEnable(GL_NORMALIZE);
     glPushMatrix();
-    glTranslatef(base.x, base.y + height * .47f, base.z);
-    glScalef(radius, height * .47f, radius);
+    glTranslatef(base.x, base.y + height * .5f, base.z);
+    glScalef(radius, height * .5f, radius);
     constexpr std::array<Color, 3> foliage{{
         {.23f, .43f, .19f}, {.30f, .50f, .22f}, {.35f, .54f, .23f}
     }};
