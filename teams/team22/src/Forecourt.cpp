@@ -31,8 +31,9 @@ void terraceBench(citylab::Context& ctx, float x, float z) {
 }
 
 void terracePlanter(citylab::Context& ctx, float x, float z) {
-    terraceSolid(ctx, x, .29f, z, 1.92f, .32f, .86f, ivory);
-    paving(x, .455f, z, 1.73f, .70f, {.27f, .20f, .13f});
+    constexpr Color planterStone{.84f, .84f, .79f};
+    terraceSolid(ctx, x, .29f, z, 1.92f, .32f, .86f, planterStone);
+    paving(x, .455f, z, 1.73f, .70f, {.19f, .15f, .10f});
     drawMixedPlanting(x, .455f, z, 1.75f, .72f, x < 0.f ? 2u : 3u);
 }
 void cafeDirectory(citylab::Context& ctx) {
