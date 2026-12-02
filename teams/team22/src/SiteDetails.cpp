@@ -134,10 +134,10 @@ void drawMixedPlanting(float x, float y, float z, float w, float d, unsigned the
     const auto layout = planting::makeLayout(w, d);
     for (int i = -1; i <= 1; ++i) {
         const float offset = i * layout.spacing;
-        const float size = layout.radius * (i == 0 ? 1.f : .85f);
+        const float size = layout.radius * (i == 0 ? 1.f : .96f);
         const glm::vec3 base{x + (layout.alongZ ? 0 : offset), y,
                              z + (layout.alongZ ? offset : 0)};
-        roundShrub(base, size, size * 1.77f, theme + i + 1);
+        roundShrub(base, size, size * 1.82f, theme + i + 1);
     }
     glPopAttrib();
 }
