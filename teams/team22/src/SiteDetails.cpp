@@ -108,6 +108,9 @@ void drawWaterTank(citylab::Context& ctx, float x, float z) {
 namespace {
 // A closed rounded crown follows the original topiary design.
 void roundShrub(glm::vec3 base, float radius, float height, unsigned variant) {
+    glPushAttrib(GL_LIGHTING_BIT | GL_ENABLE_BIT | GL_CURRENT_BIT);
+    glShadeModel(GL_SMOOTH);
+    glEnable(GL_NORMALIZE);
     glPushMatrix();
     glTranslatef(base.x, base.y + height * .47f, base.z);
     glScalef(radius, height * .47f, radius);
@@ -115,6 +118,7 @@ void roundShrub(glm::vec3 base, float radius, float height, unsigned variant) {
     constexpr int crownSlices = 12, crownStacks = 6;
     shapes::sphere(1, crownSlices, crownStacks);
     glPopMatrix();
+    glPopAttrib();
 }
 }
 
