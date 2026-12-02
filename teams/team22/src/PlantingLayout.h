@@ -14,7 +14,7 @@ constexpr Layout makeLayout(float w, float d) {
     constexpr float rimClearance = .12f;
     const float length = maxValue(w, d) - 2 * rimClearance;
     const float breadth = minValue(w, d) - 2 * rimClearance;
-    return {d > w, length, breadth, length * .291f,
+    return {d > w, length, breadth, length * .30f,
             minValue(length * .165f, breadth * .43f)};
 }
 }
