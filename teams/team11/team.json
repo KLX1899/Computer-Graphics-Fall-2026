@@ -1,0 +1,18 @@
+{
+  "id": "team11",
+  "title": "نمایشگاه خودرو",
+  "title_en": "Auto Show",
+  "members": [
+    {
+      "name": "",
+      "student_id": "",
+      "github": ""
+    },
+    {
+      "name": "",
+      "student_id": "",
+      "github": ""
+    }
+  ],
+  "place": "car-showroom"
+}
