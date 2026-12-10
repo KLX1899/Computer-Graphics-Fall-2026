@@ -36,6 +36,11 @@ namespace {
 // same geometry in immediate mode (to compare the draw time, F3).
 constexpr bool kUseDisplayLists = true;
 
+// Report: a red ball at the plot-space position of one vertex that was worked
+// out by hand (see README.md, "Hand calculation of one vertex").
+constexpr bool kShowVerificationMarker = false;
+constexpr glm::vec3 kVerificationVertex{-21.5341f, 4.5056f, -8.2395f};
+
 }  // namespace
 
 class AutoShowZone : public Zone {
@@ -83,6 +88,13 @@ private:
         landmark::draw(plan_.landmark);
         displays::drawHillClimb(plan_.hillClimb);
         displays::drawOutdoorTurntable(plan_.outdoorTurntable);
+        if (kShowVerificationMarker) {
+            glPushMatrix();
+            glTranslatef(kVerificationVertex.x, kVerificationVertex.y, kVerificationVertex.z);
+            setColor({1.0f, 0.0f, 1.0f});
+            shapes::sphere(0.2f, 10, 6);
+            glPopMatrix();
+        }
     }
 
     // The glass of every structure, last, blended, without writing depth.
