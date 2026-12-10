@@ -13,8 +13,8 @@
 //   Props.*         our own tree, recursive tree, lamp, flag, column, board...
 //   CustomShapes.*  shapes modelled vertex by vertex with glBegin/glEnd
 //
-// draw() only draws. Everything that needs to be computed once (the plan and
-// the colliders) is done in init().
+// draw() only draws. Everything that needs to be computed once (the plan, the
+// colliders, the display lists) is done in init().
 
 #include <citylab/CityLab.h>
 
@@ -30,6 +30,14 @@ namespace team11 {
 
 using namespace citylab;
 
+namespace {
+
+// Bonus 1: keep all static geometry in display lists. Set to false to draw the
+// same geometry in immediate mode (to compare the draw time, F3).
+constexpr bool kUseDisplayLists = true;
+
+}  // namespace
+
 class AutoShowZone : public Zone {
 public:
     void init(Context& ctx) override {
@@ -41,11 +49,27 @@ public:
         landmark::addColliders(ctx, plan_.landmark);
         displays::addColliders(ctx, plan_.hillClimb, plan_.outdoorTurntable);
         addSceneryColliders(ctx, plan_);
+
+        if (kUseDisplayLists) {
+            solidList_ = glGenLists(2);
+            glassList_ = solidList_ + 1;
+            glNewList(solidList_, GL_COMPILE);
+            drawSolid();
+            glEndList();
+            glNewList(glassList_, GL_COMPILE);
+            drawGlass();
+            glEndList();
+        }
     }
 
     void draw(const Context& /*ctx*/) const override {
-        drawSolid();
-        drawGlass();
+        if (kUseDisplayLists) {
+            glCallList(solidList_);
+            glCallList(glassList_);
+        } else {
+            drawSolid();
+            drawGlass();
+        }
     }
 
 private:
@@ -74,6 +98,8 @@ private:
     }
 
     SitePlan plan_;
+    GLuint solidList_ = 0;
+    GLuint glassList_ = 0;
 };
 
 }  // namespace team11
