@@ -2,6 +2,18 @@
 
 This is an **engine extension proposal**, separate from the Phase 1 `team05` branch. It changes shared SDK/engine files and adds miniaudio. It requires staff approval before use in a graded submission. The existing boundary rule is deliberately unchanged; a normal student PR containing these engine changes is not eligible for that gate.
 
+## Quick launch
+
+If your recordings are already in the directory below, run:
+
+```sh
+python3 tools/citylab.py run team05 --audio --time 21
+```
+
+The `--audio` helper flag enables `CITYLAB_AUDIO` in the normal build, rebuilds it and starts you on foot four metres inside the gate. Explicit camera/view options are preserved. `--audio --no-build` rejects an audio-disabled build instead of silently running it. The default CMake configuration is still OFF for compatibility; the ordinary orbit preview is usually outside the plot and therefore silent. Pressing U can mute the playlist; J/K change its volume.
+
+The console reports the actual output backend/device, number of loaded recordings, first playing track, missing files, a disabled build or a listener outside the plot. A null device is treated as unavailable instead of pretending to have speaker output. The concert reference distance is 25 m so music remains audible at the entrance and grows louder nearer the stage.
+
 ## Run with your recordings
 
 From the repository root on `feature/spatial-concert-audio`:
@@ -71,3 +83,16 @@ The graphical checker always disables audio to keep grading deterministic and av
 - Team05 lint: no errors (existing missing-member warning).
 - Audio-enabled graphical checker: PASS, 0 failures, existing registration warning, 77,772 vertices, 4.39 ms average draw time. Checker mode suppresses devices as designed.
 - Real Taylor Swift recordings and physical speaker output have not been auditioned; no recordings were supplied. Windows/macOS builds are delegated to CI and are not claimed as locally tested.
+
+
+### Silence regression fix
+
+The normal `build/` cache was OFF while the separate `build-audio-on/` cache was ON, and the default orbit preview places the listener outside the plot. The quick launch above fixes both conditions without expanding the audible region beyond the plot. Helper tests cover enabling/rebuilding, entering the plot, preserving explicit camera selection, and rejecting a disabled `--no-build` launch. All supplied local MP3s can be checked without speaker output using:
+
+```sh
+./build-audio-on/citylab_audio_backend_tests local-audio/team05/01-the-fate-of-ophelia.mp3 local-audio/team05/02-opalite.mp3 local-audio/team05/03-look-what-you-made-me-do.mp3
+```
+
+This decodes the first two seconds to memory and reports signal energy, without writing or uploading recordings.
+
+The silence fix was verified locally using the three supplied MP3s: each decoded nonzero stereo PCM. The quick-launch command configured the normal `build/` with audio ON, loaded all three tracks through PulseAudio, placed the listener inside the plot and logged playback of the first track. This confirms decoding and application playback state, not a subjective listening check. No recording bytes were copied into Git or the submission folder.

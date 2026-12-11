@@ -244,7 +244,7 @@ public:
         AudioPlaylistOptions musicOptions;
         musicOptions.source={0,2,-35*plot_.depth/100.f};
         musicOptions.volume=musicVolume_;
-        musicOptions.referenceDistance=10;
+        musicOptions.referenceDistance=25;
         music_=ctx.createAudioPlaylist({"01-the-fate-of-ophelia.mp3", "02-opalite.mp3", "03-look-what-you-made-me-do.mp3"},musicOptions);
         TextureOptions options; options.repeat=false;
         banner_=ctx.loadTexture("assets/tour-banner.png",options);

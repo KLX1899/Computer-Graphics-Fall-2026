@@ -1,4 +1,5 @@
 #include "engine/SpatialPlaylist.h"
+#include "engine/Log.h"
 namespace citylab {
 namespace {
 float finiteOr(float v, float fallback) { return std::isfinite(v) ? v : fallback; }
@@ -25,6 +26,11 @@ void SpatialPlaylist::update(const Frame& frame) {
     const bool inside=std::isfinite(eye.x) && std::isfinite(eye.y) && std::isfinite(eye.z) &&
         std::abs(eye.x)<=width_/2 && std::abs(eye.z)<=depth_/2;
     const bool audible=inside && enabled_ && options_.volume>0;
+    if (!inside && !waitingLogged_) {
+        log::info("audio","listener is outside the plot; walk through the gate, or run with --audio");
+        waitingLogged_=true;
+    }
+    if (inside) waitingLogged_=false;
     const glm::vec3 delta=options_.source-eye;
     const float distance=inside ? glm::length(delta) : 0;
     const float target=audible ? options_.volume / (1+distance/options_.referenceDistance) : 0;
@@ -48,6 +54,9 @@ void SpatialPlaylist::update(const Frame& frame) {
     }
     // Set gain before starting: there must be no full-volume first sample.
     transport_->mix(index_,gain_,pan_);
-    if (audible && !playing_) { transport_->start(index_); playing_=true; }
+    if (audible && !playing_) {
+        transport_->start(index_); playing_=true;
+        log::info("audio","playing "+currentTrack());
+    }
 }
 } // namespace citylab

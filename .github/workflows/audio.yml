@@ -1,7 +1,7 @@
 name: Experimental audio
 on:
   pull_request:
-    paths: ['core/engine/Audio*', 'core/engine/SpatialPlaylist*', 'sdk/cpp/citylab/Audio.h', 'tests/**', 'CMakeLists.txt', 'core/external/miniaudio/**', '.github/workflows/audio.yml']
+    paths: ['core/**', 'sdk/**', 'tools/citylab.py', 'teams/team05/src/**', 'tests/**', 'CMakeLists.txt', '.github/workflows/audio.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -18,6 +18,11 @@ jobs:
       - name: Linux graphics dependencies
         if: runner.os == 'Linux'
         run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libgl1-mesa-dev libx11-dev
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+      - name: Audio run helper tests
+        run: python -m unittest discover -s tests -p test_audio_run.py
       - name: Configure
         run: cmake -S . -B build-audio -DCMAKE_BUILD_TYPE=Release -DCITYLAB_TEAMS=team05 -DCITYLAB_AUDIO=${{ matrix.audio }} -DCITYLAB_AUDIO_TESTS=ON
       - name: Build

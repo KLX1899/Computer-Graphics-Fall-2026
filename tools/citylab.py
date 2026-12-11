@@ -141,7 +141,7 @@ def cmake_command():
     return shutil.which("cmake")
 
 
-def build(team=None, debug=False):
+def build(team=None, debug=False, audio=None):
     cmake = cmake_command()
     if cmake is None:
         raise Failure(f"CMake was not found; run  {ME} doctor")
@@ -155,6 +155,8 @@ def build(team=None, debug=False):
     for _attempt in range(8):
         configure = [cmake, "-S", ROOT, "-B", BUILD, f"-DCMAKE_BUILD_TYPE={config}",
                      f"-DCITYLAB_TEAMS={team or 'all'}", f"-DCITYLAB_SKIP_TEAMS={';'.join(sorted(skipped))}"] + generator
+        if audio is not None:
+            configure.append(f"-DCITYLAB_AUDIO={'ON' if audio else 'OFF'}")
         run(configure, capture=True)
         result = run([cmake, "--build", BUILD, "--config", config, "--parallel"], check=False, capture=True)
         if result.returncode == 0:
@@ -194,9 +196,18 @@ def cmd_build(args):
 
 
 def cmd_run(args):
+    audio = getattr(args, "audio", False)
+    if audio and args.no_build:
+        cache = BUILD / "CMakeCache.txt"
+        if not cache.exists() or "CITYLAB_AUDIO:BOOL=ON" not in cache.read_text(encoding="utf-8"):
+            raise Failure("this build has audio disabled; omit --no-build to enable and rebuild it")
     if not args.no_build:
-        build(args.team, args.debug)
-    extra = (["--team", args.team] if args.team else []) + args.rest
+        build(args.team, args.debug, audio=True if audio else None)
+    rest = list(args.rest)
+    # Audio requires the listener to be in the plot, unlike the default orbit preview.
+    if audio and args.team and not any(opt in rest for opt in ("--camera", "--walk", "--fly", "--orbit", "--tour")):
+        rest += ["--walk", "--enter-plot"]
+    extra = (["--team", args.team] if args.team else []) + rest
     result = launch(extra, check=False)
     return result.returncode
 
@@ -631,12 +642,14 @@ PROGRAM_VALUE_OPTIONS = {"--team", "--check", "--time", "--time-scale", "--fixed
 def split_run(tokens):
     """The arguments of  run: its own (a team, --no-build, --debug) and the program's options,
     which may follow directly ("run team07 --time 20:30") or after "--"."""
-    args = argparse.Namespace(command="run", func=cmd_run, team=None, no_build=False, debug=False, rest=[])
+    args = argparse.Namespace(command="run", func=cmd_run, team=None, no_build=False, debug=False, audio=False, rest=[])
     for i, token in enumerate(tokens):
         if token == "--":
             args.rest += tokens[i + 1:]
             break
-        if token == "--no-build":
+        if token == "--audio":
+            args.audio = True
+        elif token == "--no-build":
             args.no_build = True
         elif token == "--debug":
             args.debug = True
@@ -669,6 +682,7 @@ def main(argv=None):
 
     p = sub.add_parser("run", help="build, then start the city (at your plot if you name your team)")
     p.add_argument("team", nargs="?", help="start at this team's plot and run only its zone")
+    p.add_argument("--audio", action="store_true", help="enable audio, rebuild, and enter the named plot on foot")
     p.add_argument("--no-build", action="store_true", help="do not build first")
     p.add_argument("--debug", action="store_true", help="debug build")
     p.epilog = ("Any other option goes to the program, e.g.  run team07 --time 20:30  (the program's options: "

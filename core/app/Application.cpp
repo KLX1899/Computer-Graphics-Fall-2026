@@ -210,7 +210,7 @@ void Application::goToPlot(size_t index) {
         break;
     }
     default: {
-        const glm::vec2 e = gate + front * 7.0f;
+        const glm::vec2 e = gate + front * (options_.enterPlot ? -4.0f : 7.0f);
         camera_.place({e.x, 0.0f, e.y}, yaw, 0.05f);
         break;
     }

@@ -21,7 +21,22 @@ struct Fixture {
     ~Fixture() { std::error_code ec;std::filesystem::remove_all(folder,ec); }
 };
 double energy(const std::vector<float>& data,int channel) { double e=0;for(size_t i=channel;i<data.size();i+=2)e+=data[i]*data[i];return e; }
-int main() {
+int main(int argc,char** argv) {
+    if (argc>1) {
+        auto device=std::make_shared<AudioDevice>(true);
+        require(device->ready,"offline decoder initialization");
+        for(int i=1;i<argc;++i) {
+            AudioPlaylistOptions options;options.source={0,0,0};options.fadeSeconds=.01f;
+            auto music=makeSpatialPlaylistOnDevice({argv[i]},options,80,100,device);
+            require(music->available(),"recording failed to load");
+            Frame frame;frame.dt=.1f;music->update(frame);
+            auto pcm=device->render(96000);
+            double e=energy(pcm,0)+energy(pcm,1);
+            require(e>.00001,"recording produced silence in its first two seconds");
+            std::cout<<music->currentTrack()<<": decoded nonzero stereo PCM, RMS="<<std::sqrt(e/pcm.size())<<'\n';
+        }
+        return 0;
+    }
     Fixture files;auto device=std::make_shared<AudioDevice>(true);
     require(device->ready,"offline audio engine initialization");
     AudioPlaylistOptions options;options.source={10,0,0};options.fadeSeconds=.01f;

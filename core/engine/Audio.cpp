@@ -10,6 +10,15 @@ AudioDevice::AudioDevice(bool offline) {
     if (offline) { config.noDevice=MA_TRUE; config.channels=2; config.sampleRate=48000; }
     ready=ma_engine_init(&config,&engine)==MA_SUCCESS;
     if (!ready) log::warn("audio","no audio device; continuing silently");
+    else if (!offline) {
+        const auto* device=ma_engine_get_device(&engine);
+        if (device && device->pContext->backend==ma_backend_null) {
+            log::warn("audio","only the silent null device is available; check your system audio output");
+            ma_engine_uninit(&engine); ready=false;
+        } else if (device) {
+            log::info("audio",std::string("output: ")+ma_get_backend_name(device->pContext->backend)+" / "+device->playback.name);
+        }
+    }
 }
 AudioDevice::~AudioDevice() { if (ready) ma_engine_uninit(&engine); }
 std::vector<float> AudioDevice::render(size_t frames) {
@@ -33,7 +42,10 @@ public:
         // Do not open a device at all when there are no supplied recordings.
         bool any=false;
         for (const auto& p:paths) if (!p.empty() && std::filesystem::is_regular_file(p)) any=true;
-        if (!any) return;
+        if (!any) {
+            log::info("audio","no recordings found in local-audio/<team>/; supply the playlist files");
+            return;
+        }
         device_=device ? std::move(device) : sharedDevice();
         if (!device_->ready) return;
         for (const auto& p:paths) {
@@ -48,6 +60,7 @@ public:
             ma_sound_set_pan_mode(sound.get(),ma_pan_mode_pan);
             names.push_back(p.filename().string()); sounds_.push_back(std::move(sound));
         }
+        log::info("audio","loaded "+std::to_string(sounds_.size())+" playlist tracks");
     }
     ~Transport() override { for (auto& s:sounds_) ma_sound_uninit(s.get()); }
     size_t size() const override { return sounds_.size(); }
@@ -76,6 +89,7 @@ std::shared_ptr<SpatialPlaylist> makeSpatialPlaylist(const std::vector<std::file
     return std::make_shared<SpatialPlaylist>(std::move(transport),std::move(names),options,width,depth);
 #else
     (void)files;
+    log::info("audio","audio was compiled OFF; run: python3 tools/citylab.py run team05 --audio");
     return std::make_shared<SpatialPlaylist>(nullptr,std::vector<std::string>{},options,width,depth);
 #endif
 }

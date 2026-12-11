@@ -152,3 +152,6 @@ For viewing the concert atmosphere, run `python3 tools/citylab.py run team05 --t
 On `feature/spatial-concert-audio`, the engine now provides optional playlist playback. This branch proposes shared SDK/engine changes and is **not the original Phase 1 submission**. See [the audio guide](../../docs/audio.md) for the opt-in build, exact local recording filenames, controls and tests. The original `team05` branch and existing submission ZIP remain the geometry submission.
 
 On this branch only: U toggles music; J/K change volume. The host handles plot entry/exit, smooth distance attenuation, listener-relative stereo pan, sequential looping and pause/resume. Recordings must be supplied locally under the ignored root `local-audio/team05/` directory. They are never packaged or committed. Audio is off in default builds and grading checks; staff approval is required to adopt the engine extension.
+
+
+Audio quick launch on the experimental branch: `python3 tools/citylab.py run team05 --audio --time 21`. This enables and rebuilds audio in the normal build directory and starts the listener just inside the plot. The default orbit preview can be outside the plot and intentionally silent. Recordings remain local and untracked; console diagnostics identify the output device and loaded/playing tracks.

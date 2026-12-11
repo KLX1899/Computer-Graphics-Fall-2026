@@ -38,7 +38,7 @@ private:
     AudioPlaylistOptions options_;
     float width_, depth_, gain_ = 0, pan_ = 0;
     size_t index_ = 0;
-    bool enabled_ = true, playing_ = false;
+    bool enabled_ = true, playing_ = false, waitingLogged_ = false;
 };
 // A single lazily opened device is shared by all sources. Missing files/device
 // return an unavailable playlist. No networking or subprocesses are involved.
