@@ -1,135 +1,151 @@
-# team05 · The Eras Concert Hall
+# team05 · The Eras Concert Hall · Phase 1
 
 ## Members
 
-| Name | Student ID | GitHub login | Contribution |
+| Name | Student ID | GitHub | Actual contribution |
 |---|---|---|---|
-| TODO: member 1 | TODO | TODO | TODO: actual work |
-| TODO: member 2 | TODO | TODO | TODO: actual work |
+| Amir Kalaki | 40131038 | KLX1899 | Pending confirmation from member |
+| Pending second member | Pending | Pending | Pending confirmation |
+
+Only Amir's identity was provided. Two-member participation, contributions, attendance and oral defence cannot be certified by generated code. No second identity or contribution has been invented.
 
 ## Place and concept
 
-- Phase 1, C++17 and classic OpenGL; topic `concert-hall`.
-- Assigned plot CU_5 in the brief, spelled **CU-5** by CityLab (80 × 100 m).
-- A static outdoor concert complex inspired by Taylor Swift's Eras Tour: a tall six-panel era backdrop, octagonal main stage, narrow runway, diamond performance platform, secondary stage, two seating banks, ticket and merchandise pavilions, friendship bracelet landmark, lighting towers, benches and purple branching trees. Purple, red, Lover pink/blue, Reputation charcoal and midnight blue unify the buildings.
-- Geometry is original procedural geometry; no models or audio recordings are imported. Two openly licensed concert photos are used as screen textures; see assets/README.md for attribution.
+CU-5 (CU_5 in the brief), single 80 × 100 m plot, concert-hall. A static Eras Tour-inspired outdoor concert venue combines an octagonal main stage, a runway, diamond and secondary performance stage, terraced audience banks, ticket and merchandise pavilions, a street-visible friendship bracelet, gardens, signs and benches. Era colours unite the architecture. Optional photo screens and audio support the concert atmosphere; the user explicitly retained the audio engine extension as an exception to the PDF's original integration restriction. Audio files remain outside the submission and require the extended SDK.
 
-## Phase status
+| Phase | Status |
+|---|---|
+| 1 | Geometry and report evidence updated; remaining human/F12 tasks listed below |
+| 2 | Not started |
+| 3 | No phase submission; static optional media used here |
 
-| Phase | Work | Status |
+## Labelled plan
+
+![Labelled top-down plot plan](report/site-plan-labeled.png)
+
++Z is the street at the bottom. The gate/promenade is 10 m wide. The venue uses uniform fit=min(width/80,depth/100) to preserve proportions of rotated descendants; ground paving covers ctx.plot() independently, including a wider assigned plot. No non-uniform parent distortion is introduced. Main structure placement and local pavilion geometry are separate; structure functions include ground, stage, seating, entrance, bracelet and landscape.
+
+## PDF minimums and source map
+
+All source functions below are in `src/MyZone.cpp`. No props count toward minima.
+
+| Criterion | Actual implementation | Source |
 |---|---|---|
-| 1 | Geometry, transforms, report and checker captures | Implementation builds and check passes; evidence tasks below remain |
-| 2 | Animation | Not started |
-| 3 | Lighting and textures | Not started |
+| Complete footprint; no uniform undesigned 20×20 m patch | Whole plot base, 10 m paving grid, 10 planted islands, public promenade | ground, landscape, scene |
+| >=3 main structures, >=8 components each | Stage >=16 solid parts; two pavilions each 12 solid parts + sign surface | stage, pavilion, entrance |
+| One >8 m or >=2 storeys | Backdrop 15 m, rig/header approximately 17.3 m | stage |
+| Landmark >=4 m, >=5 parts | Bracelet 20 parts, top 8.42 m, visible from street | bracelet |
+| All basic transforms | Local placement translation, bank rotations, fixture tilts and screen scales | scene, seating, fixture, stage |
+| >=3 components with unequal X/Y/Z scales | Six screens use (4.5,10,0.15) | stage |
+| Non-Y rotation | X fixture tilt; Z braces | fixture, entrance |
+| Two T(p) R T(-p) pivots | Two door hinges p=(-1,0,0), angles +/-55°, each call labelled | pavilion |
+| Three reusable composites >=5 times, with rotated instances | seat 192; bench 10; spectator 64; inherited bank angles +/-12°, benches +/-90° | seat, bench, spectator, seating, landscape |
+| Two custom closed geometries, one >=10 faces | Octagonal stage prism 10 faces; diamond prism 6; additionally closed profile urn | prism, urn, stage |
+| Allowed primitive modes and normals | Quads for sides, triangle-fan caps; normals initialized before begin | prism, urn, mediaPanel |
+| >=3 nested frames and >=12 deepest parts | Bank -> row -> 12 seats -> 48 seat primitives per row, eight rows per bank | seating |
+| Parent change moves descendants | P shifts left bank +3 m; child geometry unchanged; captured proof below | seating |
+| Matrix stacks, gate, bounds, vertex limit | Official checker results below | init, draw |
 
-## Layout
+| Concert concept mapping requested by PDF Table 2 | Reuse | Custom shape | Hierarchy | Pivot |
+|---|---|---|---|---|
+| Concert hall | Seats, benches, spectators | Octagonal and diamond platforms | Bank / row / seat | Fixed open pavilion doors |
 
-Local +Z faces the street; all positions scale with `ctx.plot()` width/depth.
+## Math in code and vertex verification
 
-```
-               BACK -Z
-  trees    [ six-panel main stage ]    trees
-  benches  [ lighting / speakers ]     benches
-                  | runway |
-     left seats   < diamond >   right seats
-                  [ B stage ]
-                 steps / plaza
-  [TICKETS]      promenade       [MERCH]
-      bracelet      |      urns / gardens
-  ---------------- GATE ---------------- +Z street
-```
+The display exhibit is supported by a 6 × 2 × 6 m plinth. In `demonstration`, M = Sfit T(12,2,20) Ry(90°) S(2,1,3). Sfit is identity on CU-5. OpenGL postmultiplies, so scale acts first, then rotation, then placement. A separate door example is T(pavilion) T(0,1.3,4) T(-1,0,0) Ry(±55°) T(1,0,0), with local hinge p=(-1,0,0). The hinge remains fixed because T(-p) moves it to the origin before R.
 
-![Front](report/front.png)
-![Aerial](report/aerial.png)
-![Street](report/street.png)
-![Night](report/night.png)
+For custom diamond vertex v=(1,0,0,1):
 
-![Stage photo screens at night](report/stage-closeup.png)
-
-The close view is an actual CityLab scripted screenshot, separate from the four checker views.
-
-These four real images were generated by the official **check** mechanism, not F12. They show the refined geometry. They must not be presented as the separately required F12 evidence.
-
-## Compliance and source map
-
-All source references below refer to `src/MyZone.cpp`; no SDK props contribute to counts.
-
-| PDF criterion / points | Implemented quantity | Function |
-|---|---|---|
-| Complete plot and coherent design / 15 | 80 paving cells, 10 garden islands, promenade, paths to each pavilion and stage | `scene` |
-| Three main structures, each ≥8 components | stage: 1 platform + 6 backdrop panels + 6 screen panels + runway + diamond + secondary stage = 16 minimum; each pavilion: 12 components | `scene`, `pavilion` |
-| One structure >8 m | backdrop 15 m, truss 15.15 m | `scene` |
-| Street landmark ≥4 m and ≥5 parts | bracelet base + 2 supports + torus + 16 beads = 20 parts, top 8.42 m | `scene` |
-| Basic transforms / 10 | translations throughout; Y/X/Z rotations; six screen scales (4.5,10,0.15), all unequal | `scene`, `fixture` |
-| Two off-center pivots / 5 | one permanently open door in each pavilion; explicit T(p) R T(-p) comments | `pavilion` |
-| Reuse / 10 | seat 192 instances, fixture 24 instances, bench 10 instances | `seat`, `fixture`, `bench`, loops in `scene` |
-| Closed custom geometry / 10 | octagonal prism: 8 side faces + 2 caps = 10; diamond prism: 4 sides + 2 caps = 6 | `prism(8,...)`, `prism(4,...)` |
-| Hierarchy / 10 | venue → bank → row → 12 seat composites (48 deepest primitive components per row) | seating loop in `scene` |
-| Code and city compatibility / 30 | dynamic plot scale, local reusable geometry, static placement loops, one-time list compilation; balanced stack; no restricted state | `init`, `draw`, `scene` |
-| Report / 10 | math, tree, counts, source map, actual checker pictures; additional F12/order evidence pending | this file |
-
-The 10 m ground grid subdivides the complete plot; there is no undesigned uniform 20 × 20 m patch. The central promenade occupies x=-5..5 and remains clear at the street gate. Seats face the stage at -Z; public pavilions face +Z. `init` registers a main-stage collider. Small furniture and pavilions currently have no colliders, so visitor collision is only approximate.
-
-## Math in code
-
-OpenGL postmultiplies; the rightmost matrix acts on the vertex first. In the diagnostic prism in `draw`:
-
-`M = Splot · T(12,2,20) · Ry(90°) · S(2,1,3)`.
-
-At the assigned dimensions Splot is identity. For the manually emitted diamond vertex v=(1,0,0,1):
-
-1. S v = (2,0,0,1).
+1. S v=(2,0,0,1).
 2. Ry(90°) maps (x,y,z) to (z,y,-x), giving (0,0,-2,1).
-3. Translation gives **(12,2,18,1)**.
+3. T gives **(12,2,18,1)**.
 
-Press **M** to draw the small red sphere at exactly (12,2,18), independently of the prism's transform. It should coincide with that corner. Press **O** to exchange R and S: R v=(0,0,-1), then S gives (0,0,-3); the new corner is (12,2,17). The marker stays at the old coordinate. The sphere image and before/after screenshots still need capture; this calculation has not been claimed as visually verified.
+M enables a red sphere independently placed at that calculated coordinate. The real rendered image below shows its exposed hemisphere exactly at the prism's lower corner; its lower half intersects the supporting plinth at y=2 as expected.
 
-For the left pavilion door, `M = Splot T(-22,0,32) T(0,1.3,4) T(-1,0,0) Ry(55°) T(1,0,0)`. The last three factors rotate around the door's left edge p=(-1,0,0), keeping that edge fixed. The right pavilion uses the same pivot with -55°. Both are static poses.
+![Vertex verification and original transform order](report/vertex-before.png)
 
-## Coordinate hierarchy
+O exchanges R and S. R v=(0,0,-1), then S gives (0,0,-3), then T gives **(12,2,17,1)**. Non-uniform scale and rotation do not commute. The independent marker remains at the old coordinate, now inside the changed solid, so it is occluded. The outline changes and the corner moves by 1 m.
+
+![Same view after exchanging scale and rotation](report/vertex-after.png)
+
+## Hierarchy and parent test
 
 ```
-venue S(width/80,1,depth/100)
-  bank T(side*17,0,-4) Ry(side*12°), side in {-1,+1}
-    row T(0,row*0.24,row*1.8), row in [0,7]
-      seat T(-5.5+i,0.24,0), i in [0,11]
-        cushion T(0,0.52,0), back T(0,0.94,0.26), two legs
+venue S(fit,fit,fit)
+  bank T(side*17,0,-4) Ry(side*12°)
+    row T(0,row*0.24,row*1.8)
+      seat T(-5.5+i,0.24,0), i=0..11
+        cushion / back / two legs, each in its own local frame
 ```
 
-Changing a bank translation moves every row and all 96 descendant seats. Changing a row translation moves all 12 seats. This is evident in the nested push/pop scopes; an actual parent-displacement screenshot experiment remains a manual report task.
+P changes only the left bank parent translation by +3 m. All eight platforms, 96 seats and 32 spectators follow it. The right bank and other venue structures stay fixed. These report views use fly mode; the P experiment changes visual hierarchy, while the normal walking collision map remains the default layout.
 
-## Bonus implementations
+![Parent before](report/parent-before.png)
+![Parent after, left bank shifted 3 m](report/parent-after.png)
 
-- **Display lists:** `init` compiles the scene once with GL_COMPILE; `draw` calls it. The small diagnostic prism is drawn separately for the report controls. B switches the venue between immediate drawing and the list. The checker measured the final list path at **3.77 ms average / 30.04 ms maximum**. An immediate-mode measurement was blocked by the display approval service; no before/after speedup is claimed. Vertex counts do not decrease with lists.
-- **Custom matrix:** pavilion canopy fin uses x'=x+0.25y. The column-major array is `{1,0,0,0, .25,1,0,0, 0,0,1,0, 0,0,0,1}`; entry column 1, row 0 is 0.25. It inclines the fin without moving the base.
-- **Recursive trees:** `tree(2,2)` draws two children at each branch, scaled in length by 0.65 and tilted ±32° about Z. There are 1+2+4=7 branch cylinders and 4 leaf spheres per tree. Ten trees are instantiated. Each 6-sided capped cylinder emits 72 triangle corners and each 6×4 sphere emits 144, totaling 1,080 corners per tree / 10,800 for all ten.
-- **Surface of revolution:** `urn` revolves a six-point (r,y) profile in 12 angular segments. Vertex formula (r cos θ,y,r sin θ), normal proportional to (dy cos θ,-dr,dy sin θ). Zero-radius endpoints close the top and bottom; five bands produce 60 quads / 360 triangle corners per urn. Six urns are used.
+## Navigation and scale verification
+
+346 collider boxes represent the stage using inscribed strips, connected runway/diamond/secondary platform, 0.35 m entrance steps, pavilion floors/walls/posts/counters, exhibit plinth, seat backs and segmented rotated seating terraces. The LED strips follow actual octagon edges and the secondary-stage link has no gap. Colliders are approximations, not a triangle-mesh collision system.
+
+The actual registered colliders were passed through the city's CollisionWorld in a headless C++ probe: gate -> steps -> secondary -> diamond -> runway -> main stage reaches feet y=1.5; both pavilion approaches are reachable; the seating side aisle reaches feet y=1.92. Results: [walking-verification.txt](report/walking-verification.txt). Reproducible probe source: [walking-verification-source.txt](report/walking-verification-source.txt). This uses the real collision service and real zone init, not copied collider definitions.
+
+## Optional bonuses
+
+- Display lists (3 points requested): init precompiles eight report-state variants; each ordinary draw calls exactly one list, with no geometry generation or nested list compilation. M/O/P select precompiled variants; B intentionally draws the same geometry immediately for measurement. All static geometry, including the supported exhibit and optional marker, is compiled in the selected variant.
+- Custom matrix (2): shear x'=x+0.25y on the pavilion fin in entrance(). Column-major array is `{1,0,0,0, .25,1,0,0, 0,0,1,0, 0,0,0,1}`: rows `[1,.25,0,0]`, `[0,1,0,0]`, `[0,0,1,0]`, `[0,0,0,1]`; offset 4 contains the shear entry.
+- Recursive trees (3): tree(2,2), two children rotated ±32° per branch, lengths multiplied by 0.65. Seven six-sided capped cylinders and four 6×4 leaf spheres per tree = 1,080 triangle corners; ten trees =10,800. Parent-relative recursive scopes preserve branch attachment.
+- Revolution (2): urn() revolves profile r={0,.5,.75,.6,.95,0}, y={0,0,.35,1.1,1.35,1.35} about Y in 12 angular segments. Vertex (r cosθ,y,r sinθ) is Ry(-θ)(r,y,0); the angle convention sweeps the same full surface. Normal is proportional to (dy cosθ,-dr,dy sinθ). Zero-radius endpoints close the surface. Five bands ×12 quads =360 triangle corners per urn; six urns.
+
+Bonuses depend on meeting the PDF minima; no bonus grade is claimed as awarded.
+
+### Measured display-list comparison
+
+Same executable, same 1280×720 camera (-270,8,-200,0,-12), time 12, time-scale 0, no audio, --bench 300. Both official benchmark outputs contain 299 measured frames after warm-up and the same visible city-vertex/chunk counts. Immediate mode is capture-mode 8; display-list mode is 0. Measurements are CPU draw submission times, not a universal GPU speedup.
+
+| Mode | Zone draw average | Maximum |
+|---|---|---|
+| Immediate | 5.58 ms | 25.85 ms |
+| Display list | 3.39 ms | 5.87 ms |
+
+Approximately 39% lower average submission time in this run. Raw official results: [immediate](report/benchmark-immediate.txt), [list](report/benchmark-list.txt). Display lists do not reduce the vertex count.
+
+## Actual rendered views and capture provenance
+
+![Gate at eye height](report/gate-scripted.png)
+![Overhead](report/aerial-scripted.png)
+![Bracelet close-up](report/bracelet-scripted.png)
+
+These and the transformation/parent images are real CityLab `--screenshot` captures. Startup `report/capture-mode.txt` selects the exact same precompiled states as M/O/P (bits 1/2/4) and optional immediate benchmark (bit 8); committed value 0 gives the normal scene. This file is read once in init. Images are not fabricated or labelled as F12 captures.
+
+### Required F12 evidence
+
+All three following images were saved by CityLab's actual F12 event handler, then copied without image alteration. X11 key delivery initially failed; after targeting/raising the new client window, actual received F12 events and new saved files were verified. Temporary diagnostic logging was removed from the source and final build.
+
+![F12 gate at visitor eye height](report/gate-f12.png)
+![F12 overhead](report/aerial-f12.png)
+![F12 bracelet close-up](report/bracelet-f12.png)
+
+Provenance: gate = screenshots/citylab_2026-12-11_22-30-08.png, aerial = screenshots/citylab_2026-12-11_22-30-16.png, bracelet = screenshots/citylab_2026-12-11_22-30-24.png. Gate camera height is 1.7 m. The existing user screenshot from 19:55 is historical and was not substituted for these captures.
 
 ## Controls
 
 | Key | Action |
 |---|---|
+| U | Music on/off |
+| J / K | Music volume down/up |
 | B | Immediate/list rendering comparison |
-| M | Toggle independently calculated vertex sphere |
-| O | Toggle transformation order on diagnostic prism |
-| U | Toggle concert music on/off (audio build, while inside the plot) |
-| J | Decrease concert music volume |
-| K | Increase concert music volume |
-| F12 | Official interactive screenshot |
+| M | Calculated vertex marker |
+| O | Transform-order experiment |
+| P | Parent displacement experiment |
+| F1 / F12 | In-app help / actual keyboard screenshot |
 
-All default geometry is static. B/M/O are report experiments; U/J/K control optional audio. Press F1 in CityLab to see the audio keys alongside the city controls.
+Run `python3 tools/citylab.py run team05 --audio --time 21` with your recordings in ignored root local-audio/team05/. MP3s never enter the team package or Git. Audio remains the user-authorized integration exception; see [audio guide](../../docs/audio.md). City geometry stays static. Scene bounds use ctx.plot(); camera, fog and projection are owned by the city.
 
-## Validation and remaining work
+## Validation and submission
 
-Build: `cmake --build build --parallel 2` succeeded. Official `python3 tools/citylab.py check team05 --no-build` returned PASS, zero failures, one registry warning. Final scene: **77,772 triangle-corner vertices**, 90 frames without exceptions, every vertex inside the plot, gate accessible, balanced matrix/list operations, no OpenGL errors. Source: `report/check-final.json` (captured before report expansion). Lint has no errors; member information is still a warning. Final folder must stay below 15 MB.
+Official final checker: PASS, zero failures and zero checker warnings, 77,808 vertices, 346 colliders, four allowed lights, six textures, average draw 3.74 ms. The gate remains open and every vertex is inside the plot. The final package includes the latest checker JSON and captures. Folder is under 15 MB. Lint has no errors. The chosen package requires the proposed SDK because the audio integration exception remains.
 
-The staff-owned registry is empty: staff must register team05 with `place: concert-hall` and actual GitHub logins. The SDK previews correctly on CU-5 using team.json. Member names, IDs and contributions must be filled by the team.
-
-Display access requires sandbox escalation. One successful final check produced the included images. Subsequent benchmark runs were blocked by the automatic approval service returning HTTP 404. Attempted synthetic F12 input did not produce an image. Therefore remaining evidence is explicitly **not complete**: three F12 images (gate, aerial, landmark close-up), marker image, transformation-order pair, parent-displacement experiment, and immediate/list timing comparison. Use the controls above in a local CityLab window to finish these. Current checker images are real, not substitutes for claiming these experiments were performed.
-
-## Optional audio feasibility
-
-`Frame.cameraPosition` and `focused` support visitor-position logic and `update` supports volume envelopes, but CityLab exposes no audio playback API. New graphics/window/audio dependencies and spawning processes are restricted. No recordings were supplied. Phase 1 therefore has no audio system. In a future approved phase, the engine could expose a single optional audio voice, a local non-submitted asset path, pause/resume, and volume setters. Track distance to the stage, smooth volume with an exponential envelope, fade to zero on exit, and advance a single playlist index on track completion. The requested order is The Fate of Ophelia, Opalite, Look What You Made Me Do. Only user-provided licensed files should be loaded; no music files or player dependencies are included.
+Remaining user/staff obligations: second member's details or approved solo status; genuine member contributions; both members' oral defence and requested parent test; Courses upload/receipt and any deadline extension. Only supplied identities are recorded. The checklist's audio integration restrictions are explicitly excluded at the user's request; this does not assert independent instructor approval.
 
 ## Sources and licences
 
@@ -137,24 +153,3 @@ Display access requires sandbox escalation. One successful final check produced 
 - Repository SDK, template and rules: course-provided CityLab sources. SDK shapes are used as supplied.
 - Eras Tour/Taylor Swift: user-specified conceptual inspiration and era palette. Two Creative Commons concert photos are incorporated with attribution in [assets/README.md](assets/README.md). No recordings or third-party models are incorporated.
 - AI: OpenAI Codex generated implementation, inspected SDK/PDF, built and checked it, and wrote this report. Actual member review and contributions remain TODO; no human contribution is inferred.
-
-
-## Concert atmosphere update
-
-The venue now displays actual Taylor Swift / Eras Tour photographs on the six backdrop panels, a large central landscape screen, two side jumbotrons and two entrance kiosks. Images retain their proportions on their display surfaces. Four static coloured stage washes use only GL_LIGHT1..GL_LIGHT4; the city sun, fog and camera remain unchanged. Added twelve overhead lighting fixtures, an overhead truss, emissive LED runway outlines, 64 seated audience figures and original readable tour/ticket/merchandise signs. All remain static by default.
-
-The original portrait is by Paolo V (CC BY 2.0), and the stadium view is by BrigidLIS (CC BY 4.0). Both were retrieved from Wikimedia Commons; file pages, author names, licence links and resizing details are in [assets/README.md](assets/README.md) and [photo-sources.json](assets/photo-sources.json). These licences allow the photographs to accompany the submission. No music recording has been downloaded or included.
-
-Latest official check: PASS with 77,772 vertices, four permitted lights, six textures, 3.77 ms average draw time, zero failures, and the same staff-registration warning. Lint has no errors; member placeholders still need filling. The report's four checker images and JSON have been refreshed for this version. Screen textures load in init before display-list compilation and safely fall back to original typography if either optional photo is missing.
-
-For viewing the concert atmosphere, run `python3 tools/citylab.py run team05 --time 21`. The original Phase 1 branch contains no audio service. On this experimental branch, run `python3 tools/citylab.py run team05 --audio --time 21` to enable the proposed audio service with your local recordings. Shared engine adoption still requires staff review.
-
-
-## Experimental audio branch
-
-On `feature/spatial-concert-audio`, the engine now provides optional playlist playback. This branch proposes shared SDK/engine changes and is **not the original Phase 1 submission**. See [the audio guide](../../docs/audio.md) for the opt-in build, exact local recording filenames, controls and tests. The original `team05` branch and existing submission ZIP remain the geometry submission.
-
-On this branch only: U toggles music; J/K change volume. The host handles plot entry/exit, smooth distance attenuation, listener-relative stereo pan, sequential looping and pause/resume. Recordings must be supplied locally under the ignored root `local-audio/team05/` directory. They are never packaged or committed. Audio is off in default builds and grading checks; staff approval is required to adopt the engine extension.
-
-
-Audio quick launch on the experimental branch: `python3 tools/citylab.py run team05 --audio --time 21`. This enables and rebuilds audio in the normal build directory and starts the listener just inside the plot. The default orbit preview can be outside the plot and intentionally silent. Recordings remain local and untracked; console diagnostics identify the output device and loaded/playing tracks.
