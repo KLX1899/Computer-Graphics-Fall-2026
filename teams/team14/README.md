@@ -2,8 +2,8 @@
 
 | Name | Student ID | GitHub login |
 |---|---|---|
-| Mahdi Haeri | TODO | MahdiHaeri |
-| Seyed Ali Mohammad Dastan | TODO | seyedalida |
+| Mohammad Mahdi Haeri (محمد مهدی حائری) | 40131008 | MahdiHaeri |
+| Seyed Ali Mohammad Dastan (سید علی محمد داستان) | 40131017 | seyedalida |
 
 **Plot SP-6 · Sports & Leisure · 80 × 100 m · place `swimming-pool`.**
 
@@ -180,7 +180,7 @@ its hinge. Its back edge leaves the wall and lifts, and the corner moves to
 
 ## Contributions
 
-- **Mahdi Haeri:** team folder and zone setup, layout data, palette and primitives,
+- **Mohammad Mahdi Haeri:** team folder and zone setup, layout data, palette and primitives,
   hand-built shapes, the Aquatic Hall and its hierarchy, grounds, colliders, display
   list, math-in-code section.
 - **Seyed Ali Mohammad Dastan:** outdoor pools, diving tower, locker pavilion, slide
