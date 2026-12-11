@@ -1,91 +1,78 @@
-// team14 - Swimming Pool
+// team14 - Swimming Pool (plot SP-6): the team14 Aquatic Centre.
 //
-// Your zone. Start here and make it yours; the comments in sdk/cpp/citylab/
-// (Zone.h, Context.h, Shapes.h, Props.h) explain every part of the API.
-// Coordinates are plot-local metres:
-// x from -40 to 40 across the frontage (-80 to 80 on a double plot), z from
-// -50 (back) to +50 (the gate on the street), y up from 0 to 40.
-//
-//     python3 tools/citylab.py run team14      build and walk straight to your plot
-//     python3 tools/citylab.py check team14    the same checks the graders run
+//     python3 tools/citylab.py run team14
+//     python3 tools/citylab.py check team14
 
 #include <citylab/CityLab.h>
+
+#include "Layout.h"
+#include "Palette.h"
+#include "Scene.h"
+#include "Structures.h"
 
 namespace team14 {
 
 using namespace citylab;
 
-class MyZone : public Zone {
+namespace {
+
+// The kiosk awning's front-right lower corner, worked out by hand in the
+// report (README, "Math in code"): M * (2.5, 0, 0.8, 1) in plot coordinates.
+constexpr glm::vec3 kHandComputedVertex{15.151f, 1.903f, 3.147f};
+constexpr float kMarkerRadius = 0.08f;
+
+}  // namespace
+
+class PoolZone : public Zone {
 public:
     void init(Context& ctx) override {
-        // Everything that never moves goes into a display list, built once.
-        scenery_ = glGenLists(1);
-        glNewList(scenery_, GL_COMPILE);
-        drawScenery(ctx.plot());
+        site_ = buildLayout(ctx.plot());
+
+        staticScene_ = glGenLists(1);
+        glNewList(staticScene_, GL_COMPILE);
+        drawStaticScene(site_);
         glEndList();
 
-        // What the visitor cannot walk through.
-        ctx.addCollider({-5.0f, 0.0f, -14.0f}, {5.0f, 4.0f, -6.0f});
-        ctx.log("hello from " + ctx.teamId() + " on plot " + ctx.plot().id);
-    }
-
-    void update(const Frame& frame) override {
-        // Move things with frame.dt so the speed is the same on every computer.
-        if (spinning_) angle_ += 45.0f * frame.dt;  // degrees per second
+        addSiteColliders(ctx, site_);
+        ctx.log("aquatic centre ready on plot " + ctx.plot().id);
     }
 
     void draw(const Context&) const override {
-        glCallList(scenery_);
+        if (useDisplayList_)
+            glCallList(staticScene_);
+        else
+            drawStaticScene(site_);
 
-        // A weather vane on the roof that turns.
-        glPushMatrix();
-        glTranslatef(0.0f, 6.6f, -10.0f);
-        glRotatef(angle_, 0.0f, 1.0f, 0.0f);
-        glColor3f(0.85f, 0.70f, 0.25f);
-        shapes::box(0.1f, 0.1f, 1.6f);
-        glTranslatef(0.0f, 0.0f, 0.8f);
-        shapes::cone(0.2f, 0.5f, 12);
-        glPopMatrix();
+        drawKioskAwning(site_, swapOrder_);
+        if (showMarker_) {
+            glPushMatrix();
+            glTranslatef(kHandComputedVertex.x, kHandComputedVertex.y, kHandComputedVertex.z);
+            setColor(palette::kMarker);
+            shapes::sphere(kMarkerRadius, 10, 6);
+            glPopMatrix();
+        }
     }
 
-    void reset() override { angle_ = 0.0f; }
+    void reset() override {
+        showMarker_ = false;
+        swapOrder_ = false;
+        useDisplayList_ = true;
+    }
 
     void onKey(int key) override {
-        if (key == 'v') spinning_ = !spinning_;  // V stops and starts the vane
+        if (key == 'm') showMarker_ = !showMarker_;          // the hand-computed vertex marker
+        if (key == 'o') swapOrder_ = !swapOrder_;            // the transform-order experiment
+        if (key == 'l') useDisplayList_ = !useDisplayList_;  // display list on/off, for F3 timing
     }
 
 private:
-    void drawScenery(const PlotInfo& plot) const {
-        glColor3f(0.36f, 0.50f, 0.24f);  // lawn over the whole plot
-        glPushMatrix();
-        glTranslatef(0.0f, 0.01f, 0.0f);
-        shapes::plane(plot.width, plot.depth);
-        glPopMatrix();
-
-        glColor3f(0.70f, 0.64f, 0.55f);  // a path from the house to the gate
-        glPushMatrix();
-        glTranslatef(0.0f, 0.02f, 17.0f);
-        shapes::plane(3.0f, 46.0f);
-        glPopMatrix();
-
-        glColor3f(0.92f, 0.85f, 0.70f);  // a small house: walls and a roof
-        glPushMatrix();
-        glTranslatef(0.0f, 2.0f, -10.0f);
-        shapes::box(10.0f, 4.0f, 8.0f);
-        glPopMatrix();
-        glColor3f(0.60f, 0.25f, 0.18f);
-        glPushMatrix();
-        glTranslatef(0.0f, 4.0f, -10.0f);
-        glRotatef(90.0f, 0.0f, 1.0f, 0.0f);
-        shapes::gableRoof(8.6f, 2.4f, 10.6f);
-        glPopMatrix();
-    }
-
-    GLuint scenery_ = 0;
-    float angle_ = 0.0f;
-    bool spinning_ = true;
+    SiteLayout site_;
+    GLuint staticScene_ = 0;
+    bool showMarker_ = false;
+    bool swapOrder_ = false;
+    bool useDisplayList_ = true;
 };
 
 }  // namespace team14
 
-CITYLAB_REGISTER_ZONE(team14::MyZone);
+CITYLAB_REGISTER_ZONE(team14::PoolZone);
