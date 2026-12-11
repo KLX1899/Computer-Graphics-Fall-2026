@@ -1,6 +1,7 @@
 #include <citylab/CityLab.h>
 #include <array>
 #include <cmath>
+#include <filesystem>
 
 namespace team05 {
 using namespace citylab;
@@ -73,8 +74,34 @@ void urn() {
         glVertex3f(r[j]*std::cos(b),y[j],r[j]*std::sin(b));
     } glEnd();
 }
+// Vertical, front-facing media surface. Texture state is local to this object.
+void mediaPanel(GLuint texture,float x,float y,float z,float w,float h) {
+    glPushAttrib(GL_ENABLE_BIT | GL_TEXTURE_BIT | GL_CURRENT_BIT);
+    glEnable(GL_TEXTURE_2D); glBindTexture(GL_TEXTURE_2D,texture);
+    glDisable(GL_LIGHTING); glColor3f(1,1,1);
+    glBegin(GL_QUADS); glNormal3f(0,0,1);
+    glTexCoord2f(0,0); glVertex3f(x-w/2,y-h/2,z);
+    glTexCoord2f(1,0); glVertex3f(x+w/2,y-h/2,z);
+    glTexCoord2f(1,1); glVertex3f(x+w/2,y+h/2,z);
+    glTexCoord2f(0,1); glVertex3f(x-w/2,y+h/2,z);
+    glEnd(); glPopAttrib();
+}
+void led(float x,float y,float z,float w,float h,float d,Color c) {
+    const GLfloat glow[]{c.r*.65f,c.g*.65f,c.b*.65f,1};
+    const GLfloat off[]{0,0,0,1};
+    glMaterialfv(GL_FRONT_AND_BACK,GL_EMISSION,glow);
+    box(x,y,z,w,h,d,c);
+    glMaterialfv(GL_FRONT_AND_BACK,GL_EMISSION,off);
+}
+void spectator(Color shirt) {
+    box(0,.95f,0,.38f,.55f,.26f,shirt);
+    for(float x:{-.13f,.13f}) box(x,.59f,-.08f,.13f,.2f,.5f,ink);
+    glPushMatrix(); glTranslatef(0,1.42f,0); color({.72f,.48f,.33f});
+    shapes::sphere(.17f,6,4); glPopMatrix();
+}
 class ConcertHall : public Zone {
-    PlotInfo plot_; GLuint list_=0; bool immediate_=false, order_=false, marker_=false;
+    PlotInfo plot_; GLuint list_=0;
+    GLuint banner_=0,tickets_=0,merch_=0,portrait_=0,concert_=0; bool immediate_=false, order_=false, marker_=false;
     void pavilion(float x,Color c) const {
         glPushMatrix(); glTranslatef(x,0,32);
         box(0,.15f,0,14,.3f,10,ink);
@@ -86,11 +113,30 @@ class ConcertHall : public Zone {
         glPushMatrix(); glTranslatef(0,1.3f,4); glTranslatef(-1,0,0);
         glRotatef(x<0?55.f:-55.f,0,1,0); glTranslatef(1,0,0);
         box(0,0,0,2,2.4f,.12f,ink); glPopMatrix();
-        box(0,5.6f,3.8f,9,.9f,.3f,ink); glPopMatrix();
+        box(0,5.6f,3.8f,9,1.6f,.3f,ink);
+        mediaPanel(x<0?tickets_:merch_,0,5.6f,3.97f,8.8f,1.45f);
+        glPopMatrix();
     }
     void scene() const {
         const float sx=plot_.width/80.f, sz=plot_.depth/100.f;
         glPushMatrix(); glScalef(sx,1,sz);
+        // Four static, plot-local washes illuminate the stage and audience at night.
+        constexpr GLenum lights[]{GL_LIGHT1,GL_LIGHT2,GL_LIGHT3,GL_LIGHT4};
+        for(int i=0;i<4;++i) {
+            const GLfloat position[]{-15.f+i*10.f,16.f,-26.f,1.f};
+            const GLfloat direction[]{0,-.8f,.6f};
+            const Color tint=eras[i];
+            const GLfloat diffuse[]{tint.r*.85f,tint.g*.85f,tint.b*.85f,1};
+            glEnable(lights[i]);
+            glLightfv(lights[i],GL_POSITION,position);
+            glLightfv(lights[i],GL_DIFFUSE,diffuse);
+            glLightfv(lights[i],GL_SPOT_DIRECTION,direction);
+            glLightf(lights[i],GL_SPOT_CUTOFF,50);
+            glLightf(lights[i],GL_SPOT_EXPONENT,8);
+            glLightf(lights[i],GL_CONSTANT_ATTENUATION,1);
+            glLightf(lights[i],GL_LINEAR_ATTENUATION,.015f);
+            glLightf(lights[i],GL_QUADRATIC_ATTENUATION,.001f);
+        }
         box(0,-.12f,0,80,.24f,100,{.25f,.29f,.30f});
         for(int x=-35;x<40;x+=10) for(int z=-45;z<50;z+=10)
             box(float(x),.008f,float(z),9.85f,.016f,9.85f,((x+z)/10)%2?Color{.44f,.44f,.48f}:Color{.39f,.39f,.43f});
@@ -102,7 +148,28 @@ class ConcertHall : public Zone {
             // Three unequal scale factors on six independent screen panels.
             glPushMatrix(); glTranslatef(-15+i*6,8,-41.45f); glScalef(4.5f,10,.15f);
             color(i%2?pink:ink); shapes::box(1,1,1); glPopMatrix();
+            mediaPanel(portrait_,-15+i*6,8,-41.35f,4.35f,6.2f);
         }
+        // Wide tour header and two jumbotrons face the audience.
+        mediaPanel(concert_,0,8,-41.1f,16,12);
+        box(0,16.3f,-42,37,2,.8f,ink);
+        mediaPanel(banner_,0,16.3f,-41.57f,35,1.75f);
+        for(float x:{-29.f,29.f}) {
+            box(x,7.7f,-31,7.8f,10,.5f,ink);
+            mediaPanel(x<0?portrait_:concert_,x,7.7f,-30.73f,6.7f,x<0?9.55f:5.025f);
+            for(float dx:{-2.6f,2.6f}) box(x+dx,1.35f,-31,.35f,2.7f,.5f,gold);
+        }
+        // Static overhead rig and multicolour LED outlines.
+        for(float x:{-21.f,21.f}) {
+            box(x,8.6f,-26,.4f,17.2f,.4f,ink);
+            box(x,17.1f,-34,.4f,.4f,16,gold);
+        }
+        box(0,17.1f,-26,42,.4f,.4f,gold);
+        for(int i=0;i<12;++i) {
+            glPushMatrix(); glTranslatef(-19.25f+i*3.5f,16.7f,-26); fixture(); glPopMatrix();
+        }
+        for(float x:{-1.42f,1.42f}) led(x,1.42f,-17,.12f,.09f,24,pink);
+        for(int i=0;i<6;++i) led(-15+i*6,1.54f,-25.1f,5.6f,.12f,.12f,eras[i]);
         box(0,.7f,-17,3,1.4f,24,ink);
         glPushMatrix(); glTranslatef(0,0,-6); color(purple); prism(4,7,1.4f); glPopMatrix();
         box(0,.7f,5,8,1.4f,5,pink);
@@ -121,11 +188,19 @@ class ConcertHall : public Zone {
             for(int row=0;row<8;++row) {
                 glPushMatrix(); glTranslatef(0,row*.24f,row*1.8f);
                 box(0,.12f-row*.12f,0,13,.24f+row*.24f,1.7f,ink);
-                for(int i=0;i<12;++i) { glPushMatrix(); glTranslatef(-5.5f+i, .24f,0); seat(); glPopMatrix(); }
+                for(int i=0;i<12;++i) { glPushMatrix(); glTranslatef(-5.5f+i, .24f,0); seat();
+                    if((i+row)%3==0) spectator(eras[(i+row)%6]);
+                    glPopMatrix(); }
                 glPopMatrix();
             } glPopMatrix();
         }
         pavilion(-22,pink); pavilion(22,purple);
+        // Entrance photo kiosks sit beside the promenade, outside the gate strip.
+        for(float x:{-8.f,8.f}) {
+            box(x,1.65f,39,.2f,3.3f,.3f,ink);
+            box(x,3.1f,39,2.4f,3.1f,.25f,ink);
+            mediaPanel(x<0?portrait_:concert_,x,3.1f,39.14f,2.f,x<0?2.85f:1.5f);
+        }
         // Perimeter rails leave the full central gate clear.
         for(float x:{-38.5f,38.5f}) for(int z=-46;z<=44;z+=6) {
             box(x, .8f,float(z),.12f,1.6f,.12f,gold);
@@ -163,7 +238,19 @@ class ConcertHall : public Zone {
     }
 public:
     void init(Context& ctx) override {
-        plot_=ctx.plot(); list_=glGenLists(1);
+        plot_=ctx.plot();
+        TextureOptions options; options.repeat=false;
+        banner_=ctx.loadTexture("assets/tour-banner.png",options);
+        tickets_=ctx.loadTexture("assets/tickets.png",options);
+        merch_=ctx.loadTexture("assets/merch.png",options);
+        portrait_=ctx.loadTexture("assets/screen-fallback.png",options);
+        concert_=portrait_;
+        // Photos are optional: the venue still builds and renders without them.
+        if(std::filesystem::exists(ctx.assetPath("assets/taylor-portrait.jpg")))
+            portrait_=ctx.loadTexture("assets/taylor-portrait.jpg",options);
+        if(std::filesystem::exists(ctx.assetPath("assets/eras-concert.jpg")))
+            concert_=ctx.loadTexture("assets/eras-concert.jpg",options);
+        list_=glGenLists(1);
         if(list_) { glNewList(list_,GL_COMPILE); scene(); glEndList(); }
         const float sx=plot_.width/80,sz=plot_.depth/100;
         ctx.addCollider({-20*sx,0,-45*sz},{20*sx,1.5f,-25*sz});
