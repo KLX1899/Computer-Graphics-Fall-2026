@@ -45,7 +45,7 @@ std::filesystem::path searchUpwards(std::filesystem::path p) {
 }
 
 bool reservedForCamera(int key) {
-    return key == 'w' || key == 'a' || key == 's' || key == 'd' || key == 'q' || key == 'e';
+    return key == 'w' || key == 'a' || key == 's' || key == 'd' || key == 'q' || key == 'e' || key == ' ';
 }
 
 }  // namespace
@@ -77,7 +77,7 @@ Application::Application(Options options, std::filesystem::path root)
     : options_(std::move(options)),
       root_(std::move(root)),
       layout_(Layout::load(root_ / "city" / "layout.json")),
-      registry_(Registry::load(root_, layout_)),
+      registry_(Registry::load(root_, layout_, options_.teams)),
       clock_(options_.startTime.value_or(CityClock::kDefaultStart), options_.timeScale) {
     for (const auto& id : options_.teams)
         if (!registry_.ensurePreview(id, root_, layout_)) log::error(id, "there is no folder teams/" + id);
@@ -315,7 +315,7 @@ void Application::handleKeys() {
     }
     if (touring_) {
         for (const int k : {int('w'), int('a'), int('s'), int('d'), int(Key::Up), int(Key::Down), int(Key::Left),
-                            int(Key::Right)})
+                            int(Key::Right), int(' ')})
             if (window_->keyDown(k)) {
                 touring_ = false;
                 camera_.setMode(CameraMode::Walk);

@@ -205,6 +205,7 @@ void Application::drawHelp(float width, float height) {
     const char* lines[] = {
         "Moving",
         "  W A S D or arrows      walk  (Shift runs, Ctrl creeps)",
+        "  Space                  jump when walking (hold to bunny hop)",
         "  click, then the mouse  look around  (Esc frees the mouse)",
         "  Q / E                  down / up when flying, zoom when orbiting",
         "  mouse wheel            walking and flying speed (zoom when orbiting)",
@@ -225,6 +226,7 @@ void Application::drawHelp(float width, float height) {
         "  Other letters, digits and Space go to the zone you are standing at.",
         "  Concert hall (team05): U toggles music on / off",
         "  J / K                  music volume down / up (inside the concert plot)",
+        "  Other letters and digits go to the zone you are standing at.",
     };
     const int count = static_cast<int>(sizeof lines / sizeof lines[0]);
     float tw = 0.0f;

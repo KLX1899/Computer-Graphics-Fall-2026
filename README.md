@@ -519,6 +519,7 @@ keys, and press **F1** for every key. **Esc** gives the mouse back; a second
 | Key | |
 |---|---|
 | W A S D, arrows | walk (hold **Shift** to run, **Ctrl** to creep) |
+| Space | jump when walking (hold to bunny hop) |
 | click, then move the mouse | look around; **Esc** frees the mouse (dragging works too) |
 | click on the map | jump there |
 | mouse wheel | walking and flying speed: faster or slower by a tenth per notch (zoom when orbiting) |
@@ -533,7 +534,7 @@ keys, and press **F1** for every key. **Esc** gives the mouse back; a second
 | F2, F3 | plot borders, statistics (frames per second, how much the city draws, the time of each zone) |
 | F10, F12 | hide the display, save a screenshot in `screenshots/` |
 
-Every other letter, digit and Space goes to the zone you are standing at, so
+Every other letter and digit goes to the zone you are standing at, so
 your zone can react to keys of its own.
 
 ### Settings
@@ -594,8 +595,8 @@ Visual Studio they go in `"args"` in `launch.vs.json` (see
 ## Your team folder
 
 The staff publish the catalogue of topics ([docs/city.md](docs/city.md)).
-When your team has its topic, it is listed in `city/registry.json` with your
-GitHub logins, and the topic decides your plot. In a terminal in the project
+When your team has its topic, it is listed in `city/registry.json`, and the
+topic decides your plot. In a terminal in the project
 folder, create your folder from the template and run it:
 
 | | Windows | Linux and macOS |
@@ -631,6 +632,11 @@ Change them if your place has a name of its own:
 ```
 
 `title` (Persian) and `title_en` go on the sign at your plot's gate.
+
+Write each member's GitHub login in `"github"`. CI uses these logins to know
+which folder is yours, so your pull requests are rejected without them (the
+staff check that the logins are yours when they review your first pull
+request).
 
 Your folder looks like this; you change nothing outside it:
 
