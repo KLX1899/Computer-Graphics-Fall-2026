@@ -1,0 +1,186 @@
+#include <citylab/CityLab.h>
+#include <array>
+#include <cmath>
+
+namespace team05 {
+using namespace citylab;
+constexpr float pi = 3.14159265359f;
+struct Color { float r, g, b; };
+constexpr Color ink{.08f,.10f,.18f}, pink{.95f,.48f,.68f}, purple{.52f,.30f,.76f}, gold{.93f,.73f,.37f};
+constexpr std::array<Color,6> eras{{purple,{.72f,.08f,.12f},pink,{.25f,.65f,.85f},ink,{.12f,.18f,.42f}}};
+void color(Color c) { glColor3f(c.r,c.g,c.b); }
+void box(float x,float y,float z,float w,float h,float d,Color c) {
+    glPushMatrix(); glTranslatef(x,y,z); color(c); shapes::box(w,h,d); glPopMatrix();
+}
+// Closed regular prism: n side quads and two complete polygon caps.
+// Local rings are counterclockwise viewed from above; normals point outward.
+void prism(int n,float radius,float height) {
+    glBegin(GL_QUADS);
+    for(int i=0;i<n;++i) {
+        float a=2*pi*i/n,b=2*pi*(i+1)/n,m=(a+b)/2;
+        glNormal3f(std::cos(m),0,std::sin(m));
+        glVertex3f(radius*std::cos(a),0,radius*std::sin(a));
+        glVertex3f(radius*std::cos(a),height,radius*std::sin(a));
+        glVertex3f(radius*std::cos(b),height,radius*std::sin(b));
+        glVertex3f(radius*std::cos(b),0,radius*std::sin(b));
+    }
+    glEnd();
+    for(int top=0;top<2;++top) {
+        glBegin(GL_POLYGON); glNormal3f(0,top?1.f:-1.f,0);
+        for(int i=0;i<n;++i) {
+            float a=2*pi*(top?n-1-i:i)/n;
+            glVertex3f(radius*std::cos(a),top?height:0,radius*std::sin(a));
+        }
+        glEnd();
+    }
+}
+// Original composites, each reused with distinct placements.
+void seat() {
+    box(0,.52f,0,.62f,.14f,.62f,purple);
+    box(0,.94f,.26f,.62f,.72f,.12f,purple);
+    for(float x:{-.23f,.23f}) box(x,.24f,0,.07f,.48f,.44f,ink);
+}
+void bench() {
+    for(int i=0;i<3;++i) box(0,.55f,-.27f+i*.27f,2.4f,.12f,.20f,gold);
+    for(float x:{-.85f,.85f}) box(x,.26f,0,.14f,.52f,.8f,ink);
+    box(0,.95f,.38f,2.4f,.55f,.12f,gold);
+}
+void fixture() {
+    box(0,0,0,.5f,.22f,.5f,ink);
+    glPushMatrix(); glRotatef(25,1,0,0); color(ink); shapes::cylinder(.19f,.6f,8);
+    glTranslatef(0,.61f,0); color(gold); shapes::disk(.16f,8); glPopMatrix();
+}
+void tree(int depth,float length) {
+    color(gold); shapes::cylinder(.07f*length,length,6);
+    glPushMatrix(); glTranslatef(0,length,0);
+    if(depth==0) { color(purple); shapes::sphere(.65f,6,4); }
+    else for(float angle:{-32.f,32.f}) {
+        glPushMatrix(); glRotatef(angle,0,0,1); tree(depth-1,length*.65f); glPopMatrix();
+    }
+    glPopMatrix();
+}
+// Revolve profile (r,y) about Y using Ry: (r cos(theta),y,r sin(theta)).
+void urn() {
+    constexpr float r[]{0,.5f,.75f,.6f,.95f,0}, y[]{0,0,.35f,1.1f,1.35f,1.35f};
+    color(pink); glBegin(GL_QUADS);
+    for(int j=0;j<5;++j) for(int i=0;i<12;++i) {
+        float a=2*pi*i/12,b=2*pi*(i+1)/12,dr=r[j+1]-r[j],dy=y[j+1]-y[j];
+        float len=std::sqrt(dr*dr+dy*dy);
+        glNormal3f(dy*std::cos((a+b)/2)/len,-dr/len,dy*std::sin((a+b)/2)/len);
+        glVertex3f(r[j]*std::cos(a),y[j],r[j]*std::sin(a));
+        glVertex3f(r[j+1]*std::cos(a),y[j+1],r[j+1]*std::sin(a));
+        glVertex3f(r[j+1]*std::cos(b),y[j+1],r[j+1]*std::sin(b));
+        glVertex3f(r[j]*std::cos(b),y[j],r[j]*std::sin(b));
+    } glEnd();
+}
+class ConcertHall : public Zone {
+    PlotInfo plot_; GLuint list_=0; bool immediate_=false, order_=false, marker_=false;
+    void pavilion(float x,Color c) const {
+        glPushMatrix(); glTranslatef(x,0,32);
+        box(0,.15f,0,14,.3f,10,ink);
+        for(float dx:{-6.f,6.f}) for(float dz:{-4.f,4.f}) box(dx,2.4f,dz,.35f,4.8f,.35f,gold);
+        box(0,4.9f,0,14.8f,.4f,10.8f,c); box(0,1.2f,-3.9f,12,2.4f,.25f,c);
+        for(float dx:{-4.f,4.f}) box(dx,1.4f,2.5f,3,2.8f,.3f,c);
+        box(0,1.1f,1,10,.3f,1.8f,gold);
+        // Off-center door pivot #1 and #2: T(p) R_y T(-p), p=(-1,0,0).
+        glPushMatrix(); glTranslatef(0,1.3f,4); glTranslatef(-1,0,0);
+        glRotatef(x<0?55.f:-55.f,0,1,0); glTranslatef(1,0,0);
+        box(0,0,0,2,2.4f,.12f,ink); glPopMatrix();
+        box(0,5.6f,3.8f,9,.9f,.3f,ink); glPopMatrix();
+    }
+    void scene() const {
+        const float sx=plot_.width/80.f, sz=plot_.depth/100.f;
+        glPushMatrix(); glScalef(sx,1,sz);
+        box(0,-.12f,0,80,.24f,100,{.25f,.29f,.30f});
+        for(int x=-35;x<40;x+=10) for(int z=-45;z<50;z+=10)
+            box(float(x),.008f,float(z),9.85f,.016f,9.85f,((x+z)/10)%2?Color{.44f,.44f,.48f}:Color{.39f,.39f,.43f});
+        box(0,.025f,30,10,.03f,40,{.78f,.68f,.65f});
+        // Main stage faces the positive Z entrance: closed octagonal platform.
+        glPushMatrix(); glTranslatef(0,0,-35); glScalef(2,1,1); color(ink); prism(8,10,1.5f); glPopMatrix();
+        for(int i=0;i<6;++i) {
+            box(-15+i*6,7.5f,-42,5.5f,15,.8f,eras[i]);
+            // Three unequal scale factors on six independent screen panels.
+            glPushMatrix(); glTranslatef(-15+i*6,8,-41.45f); glScalef(4.5f,10,.15f);
+            color(i%2?pink:ink); shapes::box(1,1,1); glPopMatrix();
+        }
+        box(0,.7f,-17,3,1.4f,24,ink);
+        glPushMatrix(); glTranslatef(0,0,-6); color(purple); prism(4,7,1.4f); glPopMatrix();
+        box(0,.7f,5,8,1.4f,5,pink);
+        // Stage access steps, each rise <= 0.35m.
+        for(int i=0;i<4;++i) box(0,.175f*(i+1),10-i*.65f,5,.35f*(i+1),.7f,ink);
+        for(float x:{-24.f,24.f}) {
+            for(float z:{-36.f,-18.f}) {
+                box(x,7,z,.6f,14,.6f,ink); box(x,14,z,5,.4f,.4f,gold);
+                for(int i=0;i<4;++i) box(x,10-i*.65f,z+.6f,1.1f,.55f,.7f,ink);
+                for(int i=0;i<3;++i) { glPushMatrix(); glTranslatef(x-1.6f+i*1.6f,14.3f,z); fixture(); glPopMatrix(); }
+            }
+        }
+        // Venue -> bank -> row -> 12 seat composites. Parent moves all descendants.
+        for(float side:{-1.f,1.f}) {
+            glPushMatrix(); glTranslatef(side*17,0,-4); glRotatef(side*12,0,1,0);
+            for(int row=0;row<8;++row) {
+                glPushMatrix(); glTranslatef(0,row*.24f,row*1.8f);
+                box(0,.12f-row*.12f,0,13,.24f+row*.24f,1.7f,ink);
+                for(int i=0;i<12;++i) { glPushMatrix(); glTranslatef(-5.5f+i, .24f,0); seat(); glPopMatrix(); }
+                glPopMatrix();
+            } glPopMatrix();
+        }
+        pavilion(-22,pink); pavilion(22,purple);
+        // Perimeter rails leave the full central gate clear.
+        for(float x:{-38.5f,38.5f}) for(int z=-46;z<=44;z+=6) {
+            box(x, .8f,float(z),.12f,1.6f,.12f,gold);
+            box(x,1.25f,float(z)+2.5f,.10f,.10f,5,ink);
+        }
+        // Static diagonal tower braces and a rear structural truss.
+        box(0,15,-43,38,.3f,.3f,gold);
+        for(float x:{-24.f,24.f}) for(float z:{-36.f,-18.f}) for(int i=0;i<4;++i) {
+            glPushMatrix(); glTranslatef(x,2+i*3,z); glRotatef(25,0,0,1);
+            box(0,0,0,.12f,3.2f,.12f,gold); glPopMatrix();
+        }
+        // Friendship bracelet landmark: vertical ring, 16 individually placed beads.
+        box(-13,1,43,9,2,2,ink);
+        for(float x:{-16.f,-10.f}) box(x,3,43,.3f,4,.3f,gold);
+        glPushMatrix(); glTranslatef(-13,5,43); glRotatef(90,1,0,0);
+        color(gold); shapes::torus(3,.13f,24,6); glPopMatrix();
+        for(int i=0;i<16;++i) {
+            float a=2*pi*i/16;
+            glPushMatrix(); glTranslatef(-13+3*std::cos(a),5+3*std::sin(a),43);
+            color(eras[i%6]); shapes::sphere(.42f,8,5); glPopMatrix();
+        }
+        for(float x:{-34.f,34.f}) for(float z:{-40.f,-20.f,0.f,20.f,43.f}) {
+            box(x,.12f,z,5,.24f,5,{.26f,.39f,.30f});
+            glPushMatrix(); glTranslatef(x, .24f,z); tree(2,2); glPopMatrix();
+            glPushMatrix(); glTranslatef(x>0?29:-29,0,z); glRotatef(x>0?90.f:-90.f,0,1,0); bench(); glPopMatrix();
+        }
+        for(float x:{-7.f,7.f}) for(float z:{18.f,30.f,44.f}) {
+            glPushMatrix(); glTranslatef(x,0,z); urn(); glPopMatrix();
+        }
+        // Column-major shear x'=x+0.25y: decorative ticket canopy fin.
+        glPushMatrix(); glTranslatef(22,5.2f,32);
+        const GLfloat shear[]{1,0,0,0, .25f,1,0,0, 0,0,1,0, 0,0,0,1};
+        glMultMatrixf(shear); box(0,1,0,1,2,7,gold); glPopMatrix();
+        glPopMatrix();
+    }
+public:
+    void init(Context& ctx) override {
+        plot_=ctx.plot(); list_=glGenLists(1);
+        if(list_) { glNewList(list_,GL_COMPILE); scene(); glEndList(); }
+        const float sx=plot_.width/80,sz=plot_.depth/100;
+        ctx.addCollider({-20*sx,0,-45*sz},{20*sx,1.5f,-25*sz});
+        ctx.log("Static Eras venue; b: benchmark immediate/list, m: vertex marker, o: transform order");
+    }
+    void onKey(int key) override { if(key=='b') immediate_=!immediate_; if(key=='m') marker_=!marker_; if(key=='o') order_=!order_; }
+    void draw(const Context&) const override {
+        if(immediate_||!list_) scene(); else glCallList(list_);
+        // Report experiment: M=T(12,2,20) R_y(90) S(2,1,3).
+        glPushMatrix(); glScalef(plot_.width/80,1,plot_.depth/100);
+        glPushMatrix(); glTranslatef(12,2,20);
+        if(order_) { glScalef(2,1,3); glRotatef(90,0,1,0); }
+        else { glRotatef(90,0,1,0); glScalef(2,1,3); }
+        color(gold); prism(4,1,1); glPopMatrix();
+        if(marker_) { glPushMatrix(); glTranslatef(12,2,18); color({1,0,0}); shapes::sphere(.15f,8,6); glPopMatrix(); }
+        glPopMatrix();
+    }
+};
+}
+CITYLAB_REGISTER_ZONE(team05::ConcertHall);
