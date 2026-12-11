@@ -11,6 +11,7 @@
 #include "engine/Collision.h"
 #include "engine/Log.h"
 #include "engine/Texture.h"
+#include "engine/SpatialPlaylist.h"
 
 namespace citylab {
 
@@ -87,6 +88,28 @@ public:
         info_.gateWidth = layout.gateWidth;
     }
 
+    std::shared_ptr<SpatialPlaylist> audio;
+    void stopAudio() { if (audio) audio->stop(); }
+    std::shared_ptr<AudioPlaylist> createAudioPlaylist(const std::vector<std::string>& filenames,
+        const AudioPlaylistOptions& options) override {
+        if (!initializing || !host_.audioAllowed_) return {};
+        if (audio) return audio; // one voice per zone; repeated calls never overlap
+        if (filenames.size()>3) { host_.warnOnce("audio: at most three tracks per zone"); return {}; }
+        const auto root=std::filesystem::weakly_canonical(host_.team_.folder.parent_path().parent_path()/"local-audio"/host_.team_.id);
+        std::vector<std::filesystem::path> paths;
+        for (const auto& name:filenames) {
+            const std::filesystem::path relative(name);
+            if (name.empty() || relative.is_absolute() || relative.has_parent_path() || name=="." || name=="..") {
+                host_.warnOnce("audio: use bare filenames in local-audio/<team>/"); return {};
+            }
+            const auto full=std::filesystem::weakly_canonical(root/relative);
+            if (full.parent_path()!=root) { host_.warnOnce("audio: file escapes local audio directory"); return {}; }
+            paths.push_back(full);
+        }
+        audio=makeSpatialPlaylist(paths,options,info_.width,info_.depth);
+        if (!audio->available()) log::info(host_.team_.id,"audio unavailable or recordings missing; continuing silently");
+        return audio;
+    }
     bool initializing = false;
     int textures = 0;
     int colliders = 0;
@@ -191,8 +214,8 @@ private:
 // ---- ZoneHost -------------------------------------------------------------
 
 ZoneHost::ZoneHost(const TeamInfo& team, const PlotLayout& plot, const Layout& layout, CollisionWorld& collisions,
-                   ZoneMaker maker)
-    : team_(team), plot_(plot), layout_(layout), collisions_(collisions), maker_(std::move(maker)) {}
+                   ZoneMaker maker, bool audioAllowed)
+    : team_(team), plot_(plot), layout_(layout), collisions_(collisions), maker_(std::move(maker)), audioAllowed_(audioAllowed) {}
 
 ZoneHost::~ZoneHost() = default;
 
@@ -204,6 +227,7 @@ void ZoneHost::warnOnce(const std::string& message) {
 }
 
 void ZoneHost::fail(const std::string& where, const std::string& what) {
+    if (context_) context_->stopAudio();
     state_ = State::Failed;
     failure_ = where + ": " + what;
     log::error(team_.id, failure_ + "  (the plot is shown empty; fix the code and press F8 to restart)");
@@ -258,10 +282,12 @@ void ZoneHost::update(const CityFrame& city, bool focused) {
     frame_.day = city.day;
     frame_.sunDirection = glm::normalize(plot_.directionToLocal(city.sunDirection));
     frame_.cameraPosition = plot_.worldToLocal(city.eye);
+    frame_.cameraForward = plot_.directionToLocal(city.forward);
     frame_.focused = focused;
     const auto start = Clock::now();
     try {
         zone_->update(frame_);
+        if (context_->audio) context_->audio->update(frame_);
     } catch (const std::exception& e) {
         fail("update()", e);
     } catch (...) {

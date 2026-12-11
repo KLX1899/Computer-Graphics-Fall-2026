@@ -135,7 +135,7 @@ void Application::runFrames(int count, float dt) {
         log::setClock(time_);
         clock_.advance(dt);
         env_ = clock_.environment();
-        const CityFrame city{dt, clock_.hours(), env_.daylight, clock_.day(), env_.sunDirection, camera_.eye()};
+        const CityFrame city{dt, clock_.hours(), env_.daylight, clock_.day(), env_.sunDirection, camera_.eye(), camera_.forward()};
         for (auto& z : zones_) z->update(city, true);
         render();
         window_->swapBuffers();

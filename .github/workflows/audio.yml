@@ -1,0 +1,26 @@
+name: Experimental audio
+on:
+  pull_request:
+    paths: ['core/engine/Audio*', 'core/engine/SpatialPlaylist*', 'sdk/cpp/citylab/Audio.h', 'tests/**', 'CMakeLists.txt', 'core/external/miniaudio/**', '.github/workflows/audio.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build-and-test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+        audio: ['ON', 'OFF']
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Linux graphics dependencies
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libgl1-mesa-dev libx11-dev
+      - name: Configure
+        run: cmake -S . -B build-audio -DCMAKE_BUILD_TYPE=Release -DCITYLAB_TEAMS=team05 -DCITYLAB_AUDIO=${{ matrix.audio }} -DCITYLAB_AUDIO_TESTS=ON
+      - name: Build
+        run: cmake --build build-audio --config Release --parallel 2
+      - name: Policy and decoded PCM tests
+        run: ctest --test-dir build-audio -C Release --output-on-failure

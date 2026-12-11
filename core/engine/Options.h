@@ -21,6 +21,7 @@ struct Options {
     std::string screenshotPath;          // --screenshot
     int frames = 0;                      // --frames (0 = run until closed)
     int width = 1280, height = 720;      // --size
+    bool noAudio = false;                // --no-audio
     bool noZones = false;                // --no-zones
     int bench = 0;                       // --bench N: measure N frames, print the frame times, exit
     std::optional<int> msaa;             // --msaa N: multisampling, whatever settings.json says

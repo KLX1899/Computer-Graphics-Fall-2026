@@ -145,3 +145,10 @@ The original portrait is by Paolo V (CC BY 2.0), and the stadium view is by Brig
 Latest official check: PASS with 77,772 vertices, four permitted lights, six textures, 3.77 ms average draw time, zero failures, and the same staff-registration warning. Lint has no errors; member placeholders still need filling. The report's four checker images and JSON have been refreshed for this version. Screen textures load in init before display-list compilation and safely fall back to original typography if either optional photo is missing.
 
 For viewing the concert atmosphere, run `python3 tools/citylab.py run team05 --time 21`. There is still no audible music: the current SDK provides camera-position information but no permitted audio playback service. Implementing directional or distance-based songs needs an approved engine audio API and user-provided recordings. No dummy audio controls are shown.
+
+
+## Experimental audio branch
+
+On `feature/spatial-concert-audio`, the engine now provides optional playlist playback. This branch proposes shared SDK/engine changes and is **not the original Phase 1 submission**. See [the audio guide](../../docs/audio.md) for the opt-in build, exact local recording filenames, controls and tests. The original `team05` branch and existing submission ZIP remain the geometry submission.
+
+On this branch only: U toggles music; J/K change volume. The host handles plot entry/exit, smooth distance attenuation, listener-relative stereo pan, sequential looping and pause/resume. Recordings must be supplied locally under the ignored root `local-audio/team05/` directory. They are never packaged or committed. Audio is off in default builds and grading checks; staff approval is required to adopt the engine extension.

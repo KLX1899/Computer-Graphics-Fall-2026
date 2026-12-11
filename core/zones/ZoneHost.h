@@ -27,6 +27,7 @@ struct CityFrame {
     int day = 0;
     glm::vec3 sunDirection{0.0f, 1.0f, 0.0f};
     glm::vec3 eye{0.0f};
+    glm::vec3 forward{0,0,-1};
 };
 
 // C++ zones linked into this executable, by team id (CITYLAB_REGISTER_ZONE).
@@ -66,7 +67,7 @@ public:
     };
 
     ZoneHost(const TeamInfo& team, const PlotLayout& plot, const Layout& layout, CollisionWorld& collisions,
-             ZoneMaker maker);
+             ZoneMaker maker, bool audioAllowed = false);
     ~ZoneHost();
     ZoneHost(const ZoneHost&) = delete;
     ZoneHost& operator=(const ZoneHost&) = delete;
@@ -105,6 +106,7 @@ private:
     const Layout& layout_;
     CollisionWorld& collisions_;
     ZoneMaker maker_;
+    bool audioAllowed_ = false;
     std::unique_ptr<ZoneContext> context_;
     std::unique_ptr<Zone> zone_;
     State state_ = State::Stopped;

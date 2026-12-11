@@ -100,6 +100,8 @@ void spectator(Color shirt) {
     shapes::sphere(.17f,6,4); glPopMatrix();
 }
 class ConcertHall : public Zone {
+    std::shared_ptr<AudioPlaylist> music_;
+    bool musicEnabled_=true; float musicVolume_=.65f;
     PlotInfo plot_; GLuint list_=0;
     GLuint banner_=0,tickets_=0,merch_=0,portrait_=0,concert_=0; bool immediate_=false, order_=false, marker_=false;
     void pavilion(float x,Color c) const {
@@ -239,6 +241,11 @@ class ConcertHall : public Zone {
 public:
     void init(Context& ctx) override {
         plot_=ctx.plot();
+        AudioPlaylistOptions musicOptions;
+        musicOptions.source={0,2,-35*plot_.depth/100.f};
+        musicOptions.volume=musicVolume_;
+        musicOptions.referenceDistance=10;
+        music_=ctx.createAudioPlaylist({"01-the-fate-of-ophelia.mp3", "02-opalite.mp3", "03-look-what-you-made-me-do.mp3"},musicOptions);
         TextureOptions options; options.repeat=false;
         banner_=ctx.loadTexture("assets/tour-banner.png",options);
         tickets_=ctx.loadTexture("assets/tickets.png",options);
@@ -256,7 +263,16 @@ public:
         ctx.addCollider({-20*sx,0,-45*sz},{20*sx,1.5f,-25*sz});
         ctx.log("Static Eras venue; b: benchmark immediate/list, m: vertex marker, o: transform order");
     }
-    void onKey(int key) override { if(key=='b') immediate_=!immediate_; if(key=='m') marker_=!marker_; if(key=='o') order_=!order_; }
+    void onKey(int key) override {
+        if(key=='u') { musicEnabled_=!musicEnabled_; if(music_) music_->setEnabled(musicEnabled_); }
+        if(key=='j'||key=='k') {
+            musicVolume_=glm::clamp(musicVolume_+(key=='k'?.1f:-.1f),0.f,1.f);
+            if(music_) music_->setVolume(musicVolume_);
+        }
+        if(key=='b') immediate_=!immediate_;
+        if(key=='m') marker_=!marker_;
+        if(key=='o') order_=!order_;
+    }
     void draw(const Context&) const override {
         if(immediate_||!list_) scene(); else glCallList(list_);
         // Report experiment: M=T(12,2,20) R_y(90) S(2,1,3).

@@ -5,6 +5,7 @@
 #include <glm/glm.hpp>
 
 #include "citylab/OpenGL.h"
+#include "citylab/Audio.h"
 #include "citylab/Zone.h"
 
 namespace citylab {
@@ -54,6 +55,15 @@ public:
     // A solid box the walking visitor cannot pass through, in plot-local
     // coordinates. Boxes lower than 0.4 m can be stepped onto (stairs!).
     virtual void addCollider(const glm::vec3& minCorner, const glm::vec3& maxCorner) = 0;
+
+    // Experimental optional audio. Call once in init(). Only bare filenames
+    // inside <repository>/local-audio/<team>/ are accepted, at most 3 tracks.
+    // Missing files, disabled builds and unavailable devices return a silent handle.
+    // The host updates fades/panning even when your zone is not focused.
+    virtual std::shared_ptr<AudioPlaylist> createAudioPlaylist(
+        const std::vector<std::string>& filenames, const AudioPlaylistOptions& options = {}) {
+        (void)filenames; (void)options; return {};
+    }
 
     // Prints "[team07] message" in the terminal running the city.
     virtual void log(const std::string& message) const = 0;
