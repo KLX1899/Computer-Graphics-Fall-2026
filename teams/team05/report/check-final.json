@@ -1,0 +1,93 @@
+{
+  "team": "team05",
+  "plot": "CU-5",
+  "result": "pass",
+  "failures": 0,
+  "warnings": 1,
+  "checks": [
+    {
+      "id": "registry",
+      "title": "registered",
+      "status": "WARN",
+      "detail": "not in city/registry.json yet; checked on free plot CU-5"
+    },
+    {
+      "id": "folder",
+      "title": "folder size",
+      "status": "PASS",
+      "detail": "3.9 MB in 10 files (limit 15 MB)"
+    },
+    {
+      "id": "start",
+      "title": "starts and runs",
+      "status": "PASS",
+      "detail": "90 frames without exceptions"
+    },
+    {
+      "id": "speed",
+      "title": "fast enough",
+      "status": "PASS",
+      "detail": "draw() 2.45 ms on average, 5.13 ms at most"
+    },
+    {
+      "id": "budget",
+      "title": "vertex budget",
+      "status": "PASS",
+      "detail": "58 824 of 100 000 vertices per frame"
+    },
+    {
+      "id": "bounds",
+      "title": "stays inside the plot",
+      "status": "PASS",
+      "detail": "every vertex is inside 80 x 100 m, up to 40 m"
+    },
+    {
+      "id": "animation",
+      "title": "moving geometry",
+      "status": "INFO",
+      "detail": "no moving geometry found in one second (colour or texture animation is not detected)"
+    },
+    {
+      "id": "lights",
+      "title": "lights",
+      "status": "PASS",
+      "detail": "0 own lights by day, 0 at night"
+    },
+    {
+      "id": "textures",
+      "title": "textures",
+      "status": "PASS",
+      "detail": "0 of 16 textures, 1 colliders"
+    },
+    {
+      "id": "gate",
+      "title": "the gate is open",
+      "status": "PASS",
+      "detail": "a visitor can walk in through the 10 m gate"
+    },
+    {
+      "id": "host",
+      "title": "OpenGL usage",
+      "status": "PASS",
+      "detail": "balanced glBegin/glEnd, push/pop and display lists"
+    }
+  ],
+  "metrics": {
+    "folder_bytes": 4063605,
+    "files": 10,
+    "draw_ms_avg": 2.45128368,
+    "draw_ms_max": 5.126964,
+    "update_ms_avg": 0.000404088889,
+    "vertices": 58824,
+    "primitives": 19608,
+    "moving_geometry": false,
+    "lights_day": 0,
+    "lights_night": 0
+  },
+  "screenshots": [
+    "build/check/team05/front.png",
+    "build/check/team05/aerial.png",
+    "build/check/team05/street.png",
+    "build/check/team05/night.png"
+  ]
+}
