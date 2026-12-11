@@ -1,0 +1,17 @@
+{
+  "id": "team14",
+  "title": "مجموعه‌ی استخر",
+  "title_en": "Swimming Pool",
+  "members": [
+    {
+      "name": "Mahdi Haeri",
+      "student_id": "TODO",
+      "github": "MahdiHaeri"
+    },
+    {
+      "name": "Seyed Ali Mohammad Dastan",
+      "student_id": "TODO",
+      "github": "seyedalida"
+    }
+  ]
+}
