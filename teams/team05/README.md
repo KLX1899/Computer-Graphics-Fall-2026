@@ -53,7 +53,7 @@ All source references below refer to `src/MyZone.cpp`; no SDK props contribute t
 | PDF criterion / points | Implemented quantity | Function |
 |---|---|---|
 | Complete plot and coherent design / 15 | 80 paving cells, 10 garden islands, promenade, paths to each pavilion and stage | `scene` |
-| Three main structures, each ≥8 components | stage: 1 platform + 6 backdrop panels + 6 screen panels + runway + diamond + secondary stage = 16 minimum; each pavilion: 13 components | `scene`, `pavilion` |
+| Three main structures, each ≥8 components | stage: 1 platform + 6 backdrop panels + 6 screen panels + runway + diamond + secondary stage = 16 minimum; each pavilion: 12 components | `scene`, `pavilion` |
 | One structure >8 m | backdrop 15 m, truss 15.15 m | `scene` |
 | Street landmark ≥4 m and ≥5 parts | bracelet base + 2 supports + torus + 16 beads = 20 parts, top 8.42 m | `scene` |
 | Basic transforms / 10 | translations throughout; Y/X/Z rotations; six screen scales (4.5,10,0.15), all unequal | `scene`, `fixture` |
