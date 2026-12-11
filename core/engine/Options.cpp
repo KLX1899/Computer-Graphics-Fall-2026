@@ -70,6 +70,7 @@ std::string optionsHelp() {
 Keys:  F1 help   F2 plot borders   F3 statistics   F4 map   F5 clock speed
        F6 pause clock   F7 +1 hour   F8 reset zone   F9 camera mode   F10 HUD
        F12 screenshot
+       Concert hall (team05): U music on/off   J volume down   K volume up
        Tab / Shift+Tab next / previous place   Home back to start
        Click to look with the mouse; Esc frees the mouse, a second Esc quits
 )";

@@ -223,6 +223,8 @@ void Application::drawHelp(float width, float height) {
         "",
         "Your zone",
         "  Other letters, digits and Space go to the zone you are standing at.",
+        "  Concert hall (team05): U toggles music on / off",
+        "  J / K                  music volume down / up (inside the concert plot)",
     };
     const int count = static_cast<int>(sizeof lines / sizeof lines[0]);
     float tw = 0.0f;

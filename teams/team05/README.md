@@ -112,9 +112,12 @@ Changing a bank translation moves every row and all 96 descendant seats. Changin
 | B | Immediate/list rendering comparison |
 | M | Toggle independently calculated vertex sphere |
 | O | Toggle transformation order on diagnostic prism |
+| U | Toggle concert music on/off (audio build, while inside the plot) |
+| J | Decrease concert music volume |
+| K | Increase concert music volume |
 | F12 | Official interactive screenshot |
 
-All default geometry is static; controls are report experiments.
+All default geometry is static. B/M/O are report experiments; U/J/K control optional audio. Press F1 in CityLab to see the audio keys alongside the city controls.
 
 ## Validation and remaining work
 
@@ -144,7 +147,7 @@ The original portrait is by Paolo V (CC BY 2.0), and the stadium view is by Brig
 
 Latest official check: PASS with 77,772 vertices, four permitted lights, six textures, 3.77 ms average draw time, zero failures, and the same staff-registration warning. Lint has no errors; member placeholders still need filling. The report's four checker images and JSON have been refreshed for this version. Screen textures load in init before display-list compilation and safely fall back to original typography if either optional photo is missing.
 
-For viewing the concert atmosphere, run `python3 tools/citylab.py run team05 --time 21`. There is still no audible music: the current SDK provides camera-position information but no permitted audio playback service. Implementing directional or distance-based songs needs an approved engine audio API and user-provided recordings. No dummy audio controls are shown.
+For viewing the concert atmosphere, run `python3 tools/citylab.py run team05 --time 21`. The original Phase 1 branch contains no audio service. On this experimental branch, run `python3 tools/citylab.py run team05 --audio --time 21` to enable the proposed audio service with your local recordings. Shared engine adoption still requires staff review.
 
 
 ## Experimental audio branch
