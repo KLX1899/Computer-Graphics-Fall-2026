@@ -4,14 +4,13 @@
 
 | Name | Student ID | GitHub | Actual contribution |
 |---|---|---|---|
-| Amir Kalaki | 40131038 | KLX1899 | Pending confirmation from member |
-| Pending second member | Pending | Pending | Pending confirmation |
+| Amir Kalaki | 40131038 | KLX1899 | Sole student submitter: specified the concert concept and requirements, reviewed iterations and requested corrections; used Codex for implementation, debugging, validation and report drafting. |
 
-Only Amir's identity was provided. Two-member participation, contributions, attendance and oral defence cannot be certified by generated code. No second identity or contribution has been invented.
+Amir states that this is a solo submission. There is one real member and no empty second-member entry. Instructor approval for an exception to the two-person requirement has not been supplied; the student must obtain that approval. AI assistance is disclosed below.
 
 ## Place and concept
 
-CU-5 (CU_5 in the brief), single 80 × 100 m plot, concert-hall. A static Eras Tour-inspired outdoor concert venue combines an octagonal main stage, a runway, diamond and secondary performance stage, terraced audience banks, ticket and merchandise pavilions, a street-visible friendship bracelet, gardens, signs and benches. Era colours unite the architecture. Optional photo screens and audio support the concert atmosphere; the user explicitly retained the audio engine extension as an exception to the PDF's original integration restriction. Audio files remain outside the submission and require the extended SDK.
+CU-5 (CU_5 in the brief), single 80 × 100 m plot, concert-hall. A static Eras Tour-inspired outdoor concert venue combines an octagonal main stage, a runway, diamond and secondary performance stage, terraced audience banks, ticket and merchandise pavilions, a street-visible friendship bracelet, gardens, signs and benches. Era colours unite the architecture. Static photo screens support the concert atmosphere. Following the course owner’s review, audio and all shared-engine changes were removed. The venue uses the unmodified course SDK and requires no audio library.
 
 | Phase | Status |
 |---|---|
@@ -131,25 +130,23 @@ Provenance: gate = screenshots/citylab_2026-12-11_22-30-08.png, aerial = screens
 
 | Key | Action |
 |---|---|
-| U | Music on/off |
-| J / K | Music volume down/up |
 | B | Immediate/list rendering comparison |
 | M | Calculated vertex marker |
 | O | Transform-order experiment |
 | P | Parent displacement experiment |
 | F1 / F12 | In-app help / actual keyboard screenshot |
 
-Run `python3 tools/citylab.py run team05 --audio --time 21` with your recordings in ignored root local-audio/team05/. MP3s never enter the team package or Git. Audio remains the user-authorized integration exception; see [audio guide](../../docs/audio.md). City geometry stays static. Scene bounds use ctx.plot(); camera, fog and projection are owned by the city.
+Run `python3 tools/citylab.py run team05 --time 21`. City geometry stays static. Scene bounds use ctx.plot(); camera, fog, projection and keyboard help are owned by the unmodified city. Audio is not implemented in this team submission; any future shared audio service must be proposed to staff separately. Personal recordings remain untracked and are not required.
 
 ## Validation and submission
 
-Official final checker: PASS, zero failures and zero checker warnings, 77,808 vertices, 346 colliders, four allowed lights, six textures, average draw 3.74 ms. The gate remains open and every vertex is inside the plot. The final package includes the latest checker JSON and captures. Folder is under 15 MB. Lint has no errors. The chosen package requires the proposed SDK because the audio integration exception remains.
+Official final checker: PASS, zero failures and zero checker warnings, 77,808 vertices, 346 colliders, four allowed lights, six textures, average draw 4.80 ms. The gate remains open and every vertex is inside the plot. The final package includes the latest checker JSON and captures. Folder is under 15 MB. Lint has no errors. The team source now compiles against the unmodified upstream SDK; no custom API or shared-file exception is required.
 
-Remaining user/staff obligations: second member's details or approved solo status; genuine member contributions; both members' oral defence and requested parent test; Courses upload/receipt and any deadline extension. Only supplied identities are recorded. The checklist's audio integration restrictions are explicitly excluded at the user's request; this does not assert independent instructor approval.
+Remaining user/staff obligations: instructor approval of the student’s declared solo status, oral defence, Courses upload/receipt and any deadline extension. Only the single confirmed member is listed.
 
 ## Sources and licences
 
 - Course PDF: CG_Project_Phase1_BuildThePlot.pdf, requirements and rubric supplied by user.
 - Repository SDK, template and rules: course-provided CityLab sources. SDK shapes are used as supplied.
 - Eras Tour/Taylor Swift: user-specified conceptual inspiration and era palette. Two Creative Commons concert photos are incorporated with attribution in [assets/README.md](assets/README.md). No recordings or third-party models are incorporated.
-- AI: OpenAI Codex generated implementation, inspected SDK/PDF, built and checked it, and wrote this report. Actual member review and contributions remain TODO; no human contribution is inferred.
+- AI: OpenAI Codex generated implementation, inspected SDK/PDF, built and checked it, and wrote this report. The sole student’s requirements and review role is recorded above; code generation and automated validation are AI-assisted, not represented as independently hand-written work.

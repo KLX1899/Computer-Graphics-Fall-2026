@@ -1,3 +1,5 @@
+> Historical pre-fix audit only. The audio extension described below has since been removed at the course owner’s request; see COMPLIANCE_CHECKLIST.md and README.md for current status.
+
 # Initial audit (historical snapshot)
 
 See [COMPLIANCE_CHECKLIST.md](COMPLIANCE_CHECKLIST.md) for the updated post-fix status. The findings below describe the pre-fix snapshot and are retained as an audit trail.

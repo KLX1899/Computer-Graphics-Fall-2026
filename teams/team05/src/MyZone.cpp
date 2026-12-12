@@ -107,8 +107,6 @@ void spectator(Color shirt) {
     shapes::sphere(.17f,6,4); glPopMatrix();
 }
 class ConcertHall : public Zone {
-    std::shared_ptr<AudioPlaylist> music_;
-    bool musicEnabled_=true; float musicVolume_=.65f;
     PlotInfo plot_; std::array<GLuint,8> lists_{}; float fit_=1;
     GLuint banner_=0,tickets_=0,merch_=0,portrait_=0,concert_=0; bool immediate_=false, order_=false, marker_=false, parentShift_=false;
     void pavilion(Color c,float doorAngle,GLuint sign) const {
@@ -333,11 +331,6 @@ public:
     void init(Context& ctx) override {
         plot_=ctx.plot();
         fit_=std::min(plot_.width/designWidth,plot_.depth/designDepth);
-        AudioPlaylistOptions musicOptions;
-        musicOptions.source=fit_*glm::vec3(0,2,stageZ);
-        musicOptions.volume=musicVolume_;
-        musicOptions.referenceDistance=25;
-        music_=ctx.createAudioPlaylist({"01-the-fate-of-ophelia.mp3", "02-opalite.mp3", "03-look-what-you-made-me-do.mp3"},musicOptions);
         TextureOptions options; options.repeat=false;
         banner_=ctx.loadTexture("assets/tour-banner.png",options);
         tickets_=ctx.loadTexture("assets/tickets.png",options);
@@ -365,11 +358,6 @@ public:
         ctx.log("Static Eras venue; b: benchmark immediate/list, m: vertex marker, o: transform order");
     }
     void onKey(int key) override {
-        if(key=='u') { musicEnabled_=!musicEnabled_; if(music_) music_->setEnabled(musicEnabled_); }
-        if(key=='j'||key=='k') {
-            musicVolume_=glm::clamp(musicVolume_+(key=='k'?.1f:-.1f),0.f,1.f);
-            if(music_) music_->setVolume(musicVolume_);
-        }
         if(key=='b') immediate_=!immediate_;
         if(key=='m') marker_=!marker_;
         if(key=='o') order_=!order_;

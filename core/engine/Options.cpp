@@ -54,8 +54,6 @@ std::string optionsHelp() {
   --camera X,Y,Z,YAW,PITCH
                        start the camera here (degrees; yaw 0 looks north)
   --size WxH           window size (default 1280x720)
-  --enter-plot         start just inside the named plot (use with --walk)
-  --no-audio           disable experimental audio playback
   --no-zones           draw the city without any team zones
   --no-vsync           do not wait for the screen (settings.json: "vsync")
   --msaa N             multisampling 0, 2, 4 or 8 (settings.json: "msaa")
@@ -71,7 +69,6 @@ Keys:  Space jump (walk mode; hold to bunny hop)
        F1 help   F2 plot borders   F3 statistics   F4 map   F5 clock speed
        F6 pause clock   F7 +1 hour   F8 reset zone   F9 camera mode   F10 HUD
        F12 screenshot
-       Concert hall (team05): U music on/off   J volume down   K volume up
        Tab / Shift+Tab next / previous place   Home back to start
        Click to look with the mouse; Esc frees the mouse, a second Esc quits
 )";
@@ -100,8 +97,6 @@ Options parseOptions(int argc, char** argv) {
         else if (arg == "--orbit") o.cameraMode = CameraMode::Orbit;
         else if (arg == "--screenshot") o.screenshotPath = value();
         else if (arg == "--frames") o.frames = static_cast<int>(toFloat(arg, value()));
-        else if (arg == "--enter-plot") o.enterPlot = true;
-        else if (arg == "--no-audio") o.noAudio = true;
         else if (arg == "--no-zones") o.noZones = true;
         else if (arg == "--no-vsync") o.noVsync = true;
         else if (arg == "--msaa") o.msaa = static_cast<int>(toFloat(arg, value()));

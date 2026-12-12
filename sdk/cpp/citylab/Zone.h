@@ -22,7 +22,6 @@ struct Frame {
     int day = 0;               // how many midnights the city clock has passed
     glm::vec3 sunDirection{0.0f, 1.0f, 0.0f};  // unit vector towards the sun (y < 0 at night)
     glm::vec3 cameraPosition{0.0f};            // where the viewer's eye is
-    glm::vec3 cameraForward{0.0f,0.0f,-1.0f}; // plot-local unit viewing direction
     bool focused = false;      // the viewer is on or near your plot (your onKey() is live)
 };
 

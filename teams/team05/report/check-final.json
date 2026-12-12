@@ -9,7 +9,7 @@
       "id": "folder",
       "title": "folder size",
       "status": "PASS",
-      "detail": "8.1 MB in 34 files (limit 15 MB)"
+      "detail": "10.2 MB in 37 files (limit 15 MB)"
     },
     {
       "id": "start",
@@ -21,7 +21,7 @@
       "id": "speed",
       "title": "fast enough",
       "status": "PASS",
-      "detail": "draw() 3.74 ms on average, 13.46 ms at most"
+      "detail": "draw() 4.80 ms on average, 14.12 ms at most"
     },
     {
       "id": "budget",
@@ -67,11 +67,11 @@
     }
   ],
   "metrics": {
-    "folder_bytes": 8509747,
-    "files": 34,
-    "draw_ms_avg": 3.73754649,
-    "draw_ms_max": 13.461923,
-    "update_ms_avg": 0.000518522222,
+    "folder_bytes": 10679879,
+    "files": 37,
+    "draw_ms_avg": 4.79536202,
+    "draw_ms_max": 14.121273,
+    "update_ms_avg": 0.000372677778,
     "vertices": 77808,
     "primitives": 25936,
     "moving_geometry": false,

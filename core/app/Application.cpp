@@ -150,7 +150,7 @@ void Application::startZones() {
                     " is not built into this program; build the city again and look for compile errors";
             return nullptr;
         };
-        zones_.push_back(std::make_unique<ZoneHost>(team, *plot, layout_, collisions_, std::move(maker), options_.checkTeam.empty() && !options_.noAudio));
+        zones_.push_back(std::make_unique<ZoneHost>(team, *plot, layout_, collisions_, std::move(maker)));
         zones_.back()->start();
     }
 }
@@ -210,7 +210,7 @@ void Application::goToPlot(size_t index) {
         break;
     }
     default: {
-        const glm::vec2 e = gate + front * (options_.enterPlot ? -4.0f : 7.0f);
+        const glm::vec2 e = gate + front * 7.0f;
         camera_.place({e.x, 0.0f, e.y}, yaw, 0.05f);
         break;
     }
@@ -546,7 +546,7 @@ int Application::run() {
         env_ = clock_.environment();
         life_.update(dt_, camera_.feet(), camera_.mode() == CameraMode::Walk);
 
-        const CityFrame city{dt_, clock_.hours(), env_.daylight, clock_.day(), env_.sunDirection, camera_.eye(), camera_.forward()};
+        const CityFrame city{dt_, clock_.hours(), env_.daylight, clock_.day(), env_.sunDirection, camera_.eye()};
         const PlotLayout* focus = focusedPlot();
         for (auto& z : zones_) z->update(city, focus && focus->id == z->plot().id);
 

@@ -66,8 +66,6 @@ endif()
 
 add_library(citylab_core STATIC
     ${CITYLAB_PLATFORM}
-    core/engine/Audio.cpp
-    core/engine/SpatialPlaylist.cpp
     core/engine/Camera.cpp
     core/engine/Clock.cpp
     core/engine/Collision.cpp
@@ -134,33 +132,4 @@ if(MSVC)
 endif()
 if(APPLE)
     set_target_properties(citylab PROPERTIES XCODE_SCHEME_WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
-endif()
-
-# Experimental engine audio. Off by default; no dependency or device is needed.
-option(CITYLAB_AUDIO "Enable experimental spatial playlists (requires instructor approval)" OFF)
-if(CITYLAB_AUDIO)
-    find_package(Threads REQUIRED)
-    add_library(citylab_miniaudio STATIC core/external/miniaudio/implementation.cpp)
-    target_include_directories(citylab_miniaudio SYSTEM PUBLIC core/external/miniaudio)
-    target_link_libraries(citylab_miniaudio PRIVATE Threads::Threads ${CMAKE_DL_LIBS})
-    if(UNIX AND NOT APPLE)
-        target_link_libraries(citylab_miniaudio PRIVATE m)
-    endif()
-    target_compile_definitions(citylab_core PRIVATE CITYLAB_AUDIO=1)
-    target_link_libraries(citylab_core PRIVATE citylab_miniaudio)
-endif()
-option(CITYLAB_AUDIO_TESTS "Build playlist state and stereo tests" OFF)
-if(CITYLAB_AUDIO_TESTS)
-    enable_testing()
-    add_executable(citylab_audio_tests tests/SpatialPlaylistTests.cpp core/engine/SpatialPlaylist.cpp core/engine/Log.cpp)
-    target_include_directories(citylab_audio_tests PRIVATE core)
-    target_link_libraries(citylab_audio_tests PRIVATE citylab_sdk citylab_warnings)
-    add_test(NAME spatial-playlist COMMAND citylab_audio_tests)
-endif()
-
-if(CITYLAB_AUDIO_TESTS AND CITYLAB_AUDIO)
-    add_executable(citylab_audio_backend_tests tests/AudioBackendTests.cpp)
-    target_include_directories(citylab_audio_backend_tests PRIVATE core)
-    target_link_libraries(citylab_audio_backend_tests PRIVATE citylab_core citylab_miniaudio citylab_warnings)
-    add_test(NAME audio-decode-and-stereo COMMAND citylab_audio_backend_tests)
 endif()
